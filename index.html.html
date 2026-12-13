@@ -1,0 +1,1942 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><script>(function(){
+function slug(s){
+  try{return s.trim().toLowerCase().replace(/[^\p{L}\p{N}\s_-]/gu,'').replace(/\s+/g,'-');}
+  catch(e){return s.trim().toLowerCase().replace(/[^a-z0-9\s_-]/g,'').replace(/\s+/g,'-');}
+}
+function findHashTarget(hash){
+  if(!hash||hash==='#')return null;
+  var raw=hash.charAt(0)==='#'?hash.slice(1):hash;
+  var dec=raw;
+  try{dec=decodeURIComponent(raw);}catch(e){}
+  var el=document.getElementById(raw)||document.getElementById(dec);
+  if(el)return el;
+  try{
+    if(typeof CSS!=='undefined'&&CSS.escape){
+      el=document.querySelector('[name="'+CSS.escape(raw)+'"]')||
+         document.querySelector('[name="'+CSS.escape(dec)+'"]');
+    }else{
+      var named=document.getElementsByName(raw);
+      if(named&&named.length>0)return named[0];
+    }
+  }catch(e){}
+  if(el)return el;
+  var targetSlug=slug(dec);
+  if(targetSlug){
+    var headings=document.querySelectorAll('h1,h2,h3,h4,h5,h6');
+    for(var i=0;i<headings.length;i++){
+      if(slug(headings[i].textContent||'')===targetSlug)return headings[i];
+    }
+  }
+  return null;
+}
+function getInPageHash(a,href){
+  if(href.charAt(0)==='#')return href;
+  try{
+    var u=new URL(href,window.location.href);
+    if(u.hash&&u.origin===window.location.origin&&u.pathname===window.location.pathname){
+      return u.hash;
+    }
+  }catch(e){}
+  return null;
+}
+function findAnchor(target){
+  var el=target instanceof Element?target:(target&&target.parentElement?target.parentElement:null);
+  return el&&typeof el.closest==='function'?el.closest('a'):null;
+}
+function configureAnchor(a){
+  var href=a.getAttribute('href');
+  if(!href||href.trim().toLowerCase().indexOf('javascript:')===0||a.hasAttribute('download'))return;
+  if(getInPageHash(a,href)!==null)return;
+  var t=a.getAttribute('target');
+  if(!t||t.toLowerCase()!=='_blank'){a.setAttribute('target','_blank');}
+  if(!a.getAttribute('rel')){a.setAttribute('rel','noopener noreferrer');}
+}
+function configureAllAnchors(){
+  var anchors=document.querySelectorAll('a[href]');
+  for(var i=0;i<anchors.length;i++){configureAnchor(anchors[i]);}
+}
+if(document.readyState==='loading'){
+  document.addEventListener('DOMContentLoaded',configureAllAnchors,{once:true});
+}else{
+  configureAllAnchors();
+}
+document.addEventListener('click',function(event){
+  var a=findAnchor(event.target);
+  if(a)configureAnchor(a);
+},{capture:true});
+document.addEventListener('click',function(event){
+  if(event.defaultPrevented)return;
+  var a=findAnchor(event.target);
+  if(!a)return;
+  var href=a.getAttribute('href');
+  if(!href||href.trim().toLowerCase().indexOf('javascript:')===0||a.hasAttribute('download'))return;
+  var hash=getInPageHash(a,href);
+  if(hash===null)return;
+  event.preventDefault();
+  if(hash==='#'){window.scrollTo({top:0,behavior:'smooth'});return;}
+  var targetEl=findHashTarget(hash);
+  if(targetEl){targetEl.scrollIntoView({behavior:'smooth',block:'start'});}
+});
+})();</script>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>校园建筑与风景 · 竖向互动H5</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@500;600;700&family=Inter:wght@400;500;600&display=swap');
+
+    :root {
+      --theme-base: #ECEEE9;
+      --theme-surface: rgba(250, 250, 247, 0.78);
+      --theme-primary: #2C3E35;
+      --theme-secondary: #5E6E66;
+      --theme-border: rgba(44, 62, 53, 0.12);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+      background-color: #DDE1DA;
+      color: var(--theme-primary);
+      min-height: 100dvh;
+      display: flex;
+      justify-content: center;
+    }
+
+    .font-serif-sc {
+      font-family: 'Noto Serif SC', Georgia, serif;
+    }
+
+    /* 竖向 H5 主容器 + 统一主题背景 */
+    .h5-vertical-shell {
+      width: 100%;
+      max-width: 430px;
+      min-height: 100dvh;
+      position: relative;
+      overflow-x: hidden;
+      background-color: var(--theme-base);
+      background-image:
+        radial-gradient(circle at 18% 8%, rgba(164, 180, 168, 0.32) 0%, transparent 48%),
+        radial-gradient(circle at 88% 72%, rgba(182, 174, 158, 0.25) 0%, transparent 52%),
+        linear-gradient(180deg, #F2F3EE 0%, #E7EAE3 55%, #EFF0EB 100%);
+      background-size: cover;
+      background-position: center;
+      background-attachment: fixed;
+      box-shadow: 0 20px 50px rgba(32, 46, 39, 0.12);
+    }
+
+    /* 主题背景上的极淡建筑线稿纹理 */
+    .theme-watermark {
+      position: fixed;
+      top: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 430px;
+      height: 100dvh;
+      pointer-events: none;
+      opacity: 0.045;
+      z-index: 0;
+      background-image:
+        linear-gradient(to right, #2C3E35 1px, transparent 1px),
+        linear-gradient(to bottom, #2C3E35 1px, transparent 1px);
+      background-size: 48px 48px;
+      animation: bgBreath 8s ease-in-out infinite;
+    }
+
+    /* 统一毛玻璃卡片 */
+    .unified-card {
+      background: var(--theme-surface);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--theme-border);
+    }
+
+    /* 编辑模式下可编辑文字的视觉提示 */
+    .edit-mode [data-editable] {
+      outline: 1px dashed rgba(44, 62, 53, 0.38);
+      outline-offset: 2px;
+      border-radius: 4px;
+      cursor: text;
+      transition: background-color 0.15s ease;
+    }
+    .edit-mode [data-editable]:focus {
+      outline: 1.5px solid #2C3E35;
+      background-color: rgba(255, 255, 255, 0.65);
+    }
+
+    /* 音乐图标缓慢旋转 */
+    @keyframes spinSlow {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    .music-spinning {
+      animation: spinSlow 4.5s linear infinite;
+    }
+
+    /* 封面与卡片柔和上浮入场动画 */
+    @keyframes fadeUpIn {
+      from { opacity: 0; transform: translateY(16px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .anim-fade-up {
+      opacity: 0;
+      animation: fadeUpIn 0.7s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    .anim-delay-1 { animation-delay: 0.08s; }
+    .anim-delay-2 { animation-delay: 0.18s; }
+    .anim-delay-3 { animation-delay: 0.28s; }
+
+    /* 竖向滚动显隐动画 */
+    .scroll-reveal {
+      opacity: 0;
+      transform: translateY(18px);
+      transition: opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1), transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .scroll-reveal.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* 右拉箭头轻柔呼吸提示 */
+    @keyframes nudgeRight {
+      0%, 100% { transform: translateX(0); opacity: 0.75; }
+      50% { transform: translateX(3px); opacity: 1; }
+    }
+    .nudge-right {
+      animation: nudgeRight 2s ease-in-out infinite;
+    }
+
+    /* 投票心形弹跳动效 */
+    @keyframes popHeart {
+      0% { transform: scale(1); }
+      40% { transform: scale(1.35); }
+      75% { transform: scale(0.92); }
+      100% { transform: scale(1); }
+    }
+    .pop-heart {
+      animation: popHeart 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @keyframes bgBreath {
+      0%, 100% { opacity: 0.04; transform: translateX(-50%) scale(1); }
+      50% { opacity: 0.07; transform: translateX(-50%) scale(1.02); }
+    }
+
+    @keyframes lineExpand {
+      from { transform: scaleX(0); opacity: 0; }
+      to { transform: scaleX(1); opacity: 1; }
+    }
+    .anim-line {
+      transform-origin: center;
+      animation: lineExpand 0.8s cubic-bezier(0.22, 1, 0.36, 1) 0.25s both;
+    }
+
+    /* 滑动轨道（交互1：左右滑动查看更多） */
+    .slides-track {
+      display: flex;
+      transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: transform;
+    }
+    .slides-track.dragging {
+      transition: none;
+    }
+
+    .slide-card-inner {
+      transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.38s ease;
+    }
+    .slide-card-inactive {
+      opacity: 0.55;
+      transform: scale(0.96);
+    }
+    .slide-card-active {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    /* 左侧右拉详情抽屉（交互5：右拉查看介绍） */
+    .detail-drawer {
+      position: fixed;
+      top: 0;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 430px;
+      z-index: 50;
+      pointer-events: none;
+      overflow: hidden;
+    }
+    .detail-drawer.open {
+      pointer-events: auto;
+    }
+    .drawer-backdrop {
+      position: absolute;
+      inset: 0;
+      background: rgba(28, 38, 33, 0.38);
+      backdrop-filter: blur(3px);
+      opacity: 0;
+      transition: opacity 0.3s ease;
+    }
+    .detail-drawer.open .drawer-backdrop {
+      opacity: 1;
+    }
+    .drawer-panel {
+      position: absolute;
+      top: 0;
+      left: 0;
+      bottom: 0;
+      width: 84%;
+      max-width: 350px;
+      background: #F4F5F0;
+      border-right: 1px solid var(--theme-border);
+      box-shadow: 10px 0 30px rgba(0, 0, 0, 0.12);
+      transform: translateX(-100%);
+      transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+      display: flex;
+      flex-direction: column;
+    }
+    .detail-drawer.dragging .drawer-panel,
+    .detail-drawer.dragging .drawer-backdrop {
+      transition: none;
+    }
+
+    @keyframes drawerItemIn {
+      from { opacity: 0; transform: translateX(-14px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+    .detail-drawer.open .drawer-stagger {
+      animation: drawerItemIn 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    .detail-drawer.open .drawer-stagger:nth-child(1) { animation-delay: 0.08s; }
+    .detail-drawer.open .drawer-stagger:nth-child(2) { animation-delay: 0.14s; }
+    .detail-drawer.open .drawer-stagger:nth-child(3) { animation-delay: 0.20s; }
+    .detail-drawer.open .drawer-stagger:nth-child(4) { animation-delay: 0.26s; }
+
+    @keyframes particleBurst {
+      0% { opacity: 0.9; transform: translate(0, 0) scale(1); }
+      100% { opacity: 0; transform: translate(var(--tx), var(--ty)) scale(0.3); }
+    }
+    .vote-particle {
+      position: absolute;
+      width: 5px;
+      height: 5px;
+      border-radius: 9999px;
+      background: #2C3E35;
+      pointer-events: none;
+      animation: particleBurst 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  #editModeBtn, #editToolbar, [data-action="upload-image"], [data-action="upload-video"], main > section:last-of-type { display: none !important; }
+</style>
+<style>*, ::before, ::after{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }::backdrop{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }/* ! tailwindcss v3.4.17 | MIT License | https://tailwindcss.com */*,::after,::before{box-sizing:border-box;border-width:0;border-style:solid;border-color:#e5e7eb}::after,::before{--tw-content:''}:host,html{line-height:1.5;-webkit-text-size-adjust:100%;-moz-tab-size:4;tab-size:4;font-family:ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";font-feature-settings:normal;font-variation-settings:normal;-webkit-tap-highlight-color:transparent}body{margin:0;line-height:inherit}hr{height:0;color:inherit;border-top-width:1px}abbr:where([title]){-webkit-text-decoration:underline dotted;text-decoration:underline dotted}h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}a{color:inherit;text-decoration:inherit}b,strong{font-weight:bolder}code,kbd,pre,samp{font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;font-feature-settings:normal;font-variation-settings:normal;font-size:1em}small{font-size:80%}sub,sup{font-size:75%;line-height:0;position:relative;vertical-align:baseline}sub{bottom:-.25em}sup{top:-.5em}table{text-indent:0;border-color:inherit;border-collapse:collapse}button,input,optgroup,select,textarea{font-family:inherit;font-feature-settings:inherit;font-variation-settings:inherit;font-size:100%;font-weight:inherit;line-height:inherit;letter-spacing:inherit;color:inherit;margin:0;padding:0}button,select{text-transform:none}button,input:where([type=button]),input:where([type=reset]),input:where([type=submit]){-webkit-appearance:button;background-color:transparent;background-image:none}:-moz-focusring{outline:auto}:-moz-ui-invalid{box-shadow:none}progress{vertical-align:baseline}::-webkit-inner-spin-button,::-webkit-outer-spin-button{height:auto}[type=search]{-webkit-appearance:textfield;outline-offset:-2px}::-webkit-search-decoration{-webkit-appearance:none}::-webkit-file-upload-button{-webkit-appearance:button;font:inherit}summary{display:list-item}blockquote,dd,dl,figure,h1,h2,h3,h4,h5,h6,hr,p,pre{margin:0}fieldset{margin:0;padding:0}legend{padding:0}menu,ol,ul{list-style:none;margin:0;padding:0}dialog{padding:0}textarea{resize:vertical}input::placeholder,textarea::placeholder{opacity:1;color:#9ca3af}[role=button],button{cursor:pointer}:disabled{cursor:default}audio,canvas,embed,iframe,img,object,svg,video{display:block;vertical-align:middle}img,video{max-width:100%;height:auto}[hidden]:where(:not([hidden=until-found])){display:none}.pointer-events-none{pointer-events:none}.fixed{position:fixed}.absolute{position:absolute}.relative{position:relative}.sticky{position:sticky}.left-1\/2{left:50%}.top-0{top:0px}.top-1\/2{top:50%}.top-14{top:3.5rem}.top-\[52px\]{top:52px}.bottom-2\.5{bottom:0.625rem}.right-2\.5{right:0.625rem}.z-10{z-index:10}.z-20{z-index:20}.z-30{z-index:30}.z-50{z-index:50}.mx-auto{margin-left:auto;margin-right:auto}.mb-1{margin-bottom:0.25rem}.mt-2{margin-top:0.5rem}.mb-0\.5{margin-bottom:0.125rem}.mb-1\.5{margin-bottom:0.375rem}.mb-2{margin-bottom:0.5rem}.mt-1{margin-top:0.25rem}.inline-block{display:inline-block}.flex{display:flex}.inline-flex{display:inline-flex}.grid{display:grid}.hidden{display:none}.aspect-\[4\/3\]{aspect-ratio:4/3}.h-10{height:2.5rem}.h-3{height:0.75rem}.h-3\.5{height:0.875rem}.h-4{height:1rem}.h-7{height:1.75rem}.h-px{height:1px}.h-1\.5{height:0.375rem}.h-full{height:100%}.w-12{width:3rem}.w-3{width:0.75rem}.w-3\.5{width:0.875rem}.w-4{width:1rem}.w-7{width:1.75rem}.w-full{width:100%}.w-1\.5{width:0.375rem}.min-w-0{min-width:0px}.max-w-\[300px\]{max-width:300px}.flex-1{flex:1 1 0%}.shrink-0{flex-shrink:0}.-translate-x-1\/2{--tw-translate-x:-50%;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.-translate-y-1\/2{--tw-translate-y:-50%;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.cursor-grab{cursor:grab}.cursor-pointer{cursor:pointer}.select-none{-webkit-user-select:none;user-select:none}.grid-cols-2{grid-template-columns:repeat(2, minmax(0, 1fr))}.flex-col{flex-direction:column}.flex-wrap{flex-wrap:wrap}.items-start{align-items:flex-start}.items-center{align-items:center}.justify-center{justify-content:center}.justify-between{justify-content:space-between}.gap-1{gap:0.25rem}.gap-1\.5{gap:0.375rem}.gap-2{gap:0.5rem}.gap-3{gap:0.75rem}.space-y-1 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.25rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.25rem * var(--tw-space-y-reverse))}.space-y-2 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.5rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.5rem * var(--tw-space-y-reverse))}.space-y-2\.5 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.625rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.625rem * var(--tw-space-y-reverse))}.space-y-3\.5 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.875rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.875rem * var(--tw-space-y-reverse))}.space-y-4 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1rem * var(--tw-space-y-reverse))}.space-y-6 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1.5rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1.5rem * var(--tw-space-y-reverse))}.space-y-3 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.75rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.75rem * var(--tw-space-y-reverse))}.overflow-hidden{overflow:hidden}.overflow-y-auto{overflow-y:auto}.truncate{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.whitespace-nowrap{white-space:nowrap}.rounded{border-radius:0.25rem}.rounded-2xl{border-radius:1rem}.rounded-full{border-radius:9999px}.rounded-lg{border-radius:0.5rem}.rounded-xl{border-radius:0.75rem}.rounded-md{border-radius:0.375rem}.rounded-r-xl{border-top-right-radius:0.75rem;border-bottom-right-radius:0.75rem}.border{border-width:1px}.border-x-0{border-left-width:0px;border-right-width:0px}.border-b{border-bottom-width:1px}.border-t{border-top-width:1px}.border-t-0{border-top-width:0px}.border-\[\#2C3E35\]{--tw-border-opacity:1;border-color:rgb(44 62 53 / var(--tw-border-opacity, 1))}.border-\[\#2C3E35\]\/10{border-color:rgb(44 62 53 / 0.1)}.border-\[\#2C3E35\]\/15{border-color:rgb(44 62 53 / 0.15)}.border-\[\#2C3E35\]\/20{border-color:rgb(44 62 53 / 0.2)}.border-\[\#2C3E35\]\/40{border-color:rgb(44 62 53 / 0.4)}.bg-\[\#2C3E35\]{--tw-bg-opacity:1;background-color:rgb(44 62 53 / var(--tw-bg-opacity, 1))}.bg-\[\#2C3E35\]\/25{background-color:rgb(44 62 53 / 0.25)}.bg-\[\#2C3E35\]\/90{background-color:rgb(44 62 53 / 0.9)}.bg-\[\#F4F5F0\]{--tw-bg-opacity:1;background-color:rgb(244 245 240 / var(--tw-bg-opacity, 1))}.bg-red-500\/30{background-color:rgb(239 68 68 / 0.3)}.bg-white\/10{background-color:rgb(255 255 255 / 0.1)}.bg-white\/15{background-color:rgb(255 255 255 / 0.15)}.bg-white\/70{background-color:rgb(255 255 255 / 0.7)}.bg-\[\#2C3E35\]\/10{background-color:rgb(44 62 53 / 0.1)}.bg-\[\#E6E8E2\]\/60{background-color:rgb(230 232 226 / 0.6)}.bg-white\/40{background-color:rgb(255 255 255 / 0.4)}.bg-white\/75{background-color:rgb(255 255 255 / 0.75)}.bg-\[\#2C3E35\]\/80{background-color:rgb(44 62 53 / 0.8)}.object-cover{object-fit:cover}.p-1{padding:0.25rem}.p-3{padding:0.75rem}.p-4{padding:1rem}.p-0\.5{padding:0.125rem}.p-2\.5{padding:0.625rem}.px-1\.5{padding-left:0.375rem;padding-right:0.375rem}.px-2{padding-left:0.5rem;padding-right:0.5rem}.px-2\.5{padding-left:0.625rem;padding-right:0.625rem}.px-3{padding-left:0.75rem;padding-right:0.75rem}.px-3\.5{padding-left:0.875rem;padding-right:0.875rem}.px-4{padding-left:1rem;padding-right:1rem}.px-5{padding-left:1.25rem;padding-right:1.25rem}.py-0\.5{padding-top:0.125rem;padding-bottom:0.125rem}.py-1{padding-top:0.25rem;padding-bottom:0.25rem}.py-1\.5{padding-top:0.375rem;padding-bottom:0.375rem}.py-2{padding-top:0.5rem;padding-bottom:0.5rem}.py-2\.5{padding-top:0.625rem;padding-bottom:0.625rem}.py-3{padding-top:0.75rem;padding-bottom:0.75rem}.py-3\.5{padding-top:0.875rem;padding-bottom:0.875rem}.pb-10{padding-bottom:2.5rem}.pr-2{padding-right:0.5rem}.pt-1{padding-top:0.25rem}.pt-6{padding-top:1.5rem}.text-center{text-align:center}.text-2xl{font-size:1.5rem;line-height:2rem}.text-\[10px\]{font-size:10px}.text-\[11px\]{font-size:11px}.text-base{font-size:1rem;line-height:1.5rem}.text-sm{font-size:0.875rem;line-height:1.25rem}.text-xs{font-size:0.75rem;line-height:1rem}.text-lg{font-size:1.125rem;line-height:1.75rem}.font-bold{font-weight:700}.font-medium{font-weight:500}.font-semibold{font-weight:600}.uppercase{text-transform:uppercase}.tabular-nums{--tw-numeric-spacing:tabular-nums;font-variant-numeric:var(--tw-ordinal) var(--tw-slashed-zero) var(--tw-numeric-figure) var(--tw-numeric-spacing) var(--tw-numeric-fraction)}.leading-relaxed{line-height:1.625}.tracking-\[0\.2em\]{letter-spacing:0.2em}.tracking-wide{letter-spacing:0.025em}.tracking-wider{letter-spacing:0.05em}.text-\[\#2C3E35\]{--tw-text-opacity:1;color:rgb(44 62 53 / var(--tw-text-opacity, 1))}.text-\[\#424F48\]{--tw-text-opacity:1;color:rgb(66 79 72 / var(--tw-text-opacity, 1))}.text-\[\#5E6E66\]{--tw-text-opacity:1;color:rgb(94 110 102 / var(--tw-text-opacity, 1))}.text-\[\#F4F5F0\]{--tw-text-opacity:1;color:rgb(244 245 240 / var(--tw-text-opacity, 1))}.underline{-webkit-text-decoration-line:underline;text-decoration-line:underline}.opacity-0{opacity:0}.opacity-80{opacity:0.8}.opacity-100{opacity:1}.opacity-50{opacity:0.5}.shadow-md{--tw-shadow:0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 4px 6px -1px var(--tw-shadow-color), 0 2px 4px -2px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-sm{--tw-shadow:0 1px 2px 0 rgb(0 0 0 / 0.05);--tw-shadow-colored:0 1px 2px 0 var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.backdrop-blur-sm{--tw-backdrop-blur:blur(4px);-webkit-backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia);backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia)}.transition{transition-property:color, background-color, border-color, fill, stroke, opacity, box-shadow, transform, filter, -webkit-text-decoration-color, -webkit-backdrop-filter;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, backdrop-filter;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, backdrop-filter, -webkit-text-decoration-color, -webkit-backdrop-filter;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.transition-opacity{transition-property:opacity;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.transition-all{transition-property:all;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.duration-200{transition-duration:200ms}.duration-500{transition-duration:500ms}.hover\:bg-\[\#2C3E35\]\/10:hover{background-color:rgb(44 62 53 / 0.1)}.hover\:bg-\[\#2C3E35\]\/5:hover{background-color:rgb(44 62 53 / 0.05)}.hover\:bg-\[\#3A5045\]:hover{--tw-bg-opacity:1;background-color:rgb(58 80 69 / var(--tw-bg-opacity, 1))}.hover\:bg-red-500\/50:hover{background-color:rgb(239 68 68 / 0.5)}.hover\:bg-white:hover{--tw-bg-opacity:1;background-color:rgb(255 255 255 / var(--tw-bg-opacity, 1))}.hover\:bg-white\/20:hover{background-color:rgb(255 255 255 / 0.2)}.hover\:bg-white\/25:hover{background-color:rgb(255 255 255 / 0.25)}.hover\:bg-white\/60:hover{background-color:rgb(255 255 255 / 0.6)}.hover\:text-\[\#2C3E35\]:hover{--tw-text-opacity:1;color:rgb(44 62 53 / var(--tw-text-opacity, 1))}.hover\:underline:hover{-webkit-text-decoration-line:underline;text-decoration-line:underline}.active\:cursor-grabbing:active{cursor:grabbing}.disabled\:opacity-30:disabled{opacity:0.3}</style><style>*, ::before, ::after{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }::backdrop{--tw-border-spacing-x:0;--tw-border-spacing-y:0;--tw-translate-x:0;--tw-translate-y:0;--tw-rotate:0;--tw-skew-x:0;--tw-skew-y:0;--tw-scale-x:1;--tw-scale-y:1;--tw-pan-x: ;--tw-pan-y: ;--tw-pinch-zoom: ;--tw-scroll-snap-strictness:proximity;--tw-gradient-from-position: ;--tw-gradient-via-position: ;--tw-gradient-to-position: ;--tw-ordinal: ;--tw-slashed-zero: ;--tw-numeric-figure: ;--tw-numeric-spacing: ;--tw-numeric-fraction: ;--tw-ring-inset: ;--tw-ring-offset-width:0px;--tw-ring-offset-color:#fff;--tw-ring-color:rgb(59 130 246 / 0.5);--tw-ring-offset-shadow:0 0 #0000;--tw-ring-shadow:0 0 #0000;--tw-shadow:0 0 #0000;--tw-shadow-colored:0 0 #0000;--tw-blur: ;--tw-brightness: ;--tw-contrast: ;--tw-grayscale: ;--tw-hue-rotate: ;--tw-invert: ;--tw-saturate: ;--tw-sepia: ;--tw-drop-shadow: ;--tw-backdrop-blur: ;--tw-backdrop-brightness: ;--tw-backdrop-contrast: ;--tw-backdrop-grayscale: ;--tw-backdrop-hue-rotate: ;--tw-backdrop-invert: ;--tw-backdrop-opacity: ;--tw-backdrop-saturate: ;--tw-backdrop-sepia: ;--tw-contain-size: ;--tw-contain-layout: ;--tw-contain-paint: ;--tw-contain-style: }/* ! tailwindcss v3.4.17 | MIT License | https://tailwindcss.com */*,::after,::before{box-sizing:border-box;border-width:0;border-style:solid;border-color:#e5e7eb}::after,::before{--tw-content:''}:host,html{line-height:1.5;-webkit-text-size-adjust:100%;-moz-tab-size:4;tab-size:4;font-family:ui-sans-serif, system-ui, sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";font-feature-settings:normal;font-variation-settings:normal;-webkit-tap-highlight-color:transparent}body{margin:0;line-height:inherit}hr{height:0;color:inherit;border-top-width:1px}abbr:where([title]){-webkit-text-decoration:underline dotted;text-decoration:underline dotted}h1,h2,h3,h4,h5,h6{font-size:inherit;font-weight:inherit}a{color:inherit;text-decoration:inherit}b,strong{font-weight:bolder}code,kbd,pre,samp{font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;font-feature-settings:normal;font-variation-settings:normal;font-size:1em}small{font-size:80%}sub,sup{font-size:75%;line-height:0;position:relative;vertical-align:baseline}sub{bottom:-.25em}sup{top:-.5em}table{text-indent:0;border-color:inherit;border-collapse:collapse}button,input,optgroup,select,textarea{font-family:inherit;font-feature-settings:inherit;font-variation-settings:inherit;font-size:100%;font-weight:inherit;line-height:inherit;letter-spacing:inherit;color:inherit;margin:0;padding:0}button,select{text-transform:none}button,input:where([type=button]),input:where([type=reset]),input:where([type=submit]){-webkit-appearance:button;background-color:transparent;background-image:none}:-moz-focusring{outline:auto}:-moz-ui-invalid{box-shadow:none}progress{vertical-align:baseline}::-webkit-inner-spin-button,::-webkit-outer-spin-button{height:auto}[type=search]{-webkit-appearance:textfield;outline-offset:-2px}::-webkit-search-decoration{-webkit-appearance:none}::-webkit-file-upload-button{-webkit-appearance:button;font:inherit}summary{display:list-item}blockquote,dd,dl,figure,h1,h2,h3,h4,h5,h6,hr,p,pre{margin:0}fieldset{margin:0;padding:0}legend{padding:0}menu,ol,ul{list-style:none;margin:0;padding:0}dialog{padding:0}textarea{resize:vertical}input::placeholder,textarea::placeholder{opacity:1;color:#9ca3af}[role=button],button{cursor:pointer}:disabled{cursor:default}audio,canvas,embed,iframe,img,object,svg,video{display:block;vertical-align:middle}img,video{max-width:100%;height:auto}[hidden]:where(:not([hidden=until-found])){display:none}.pointer-events-none{pointer-events:none}.fixed{position:fixed}.absolute{position:absolute}.relative{position:relative}.sticky{position:sticky}.bottom-2\.5{bottom:0.625rem}.left-1\/2{left:50%}.right-2\.5{right:0.625rem}.top-0{top:0px}.top-1\/2{top:50%}.top-14{top:3.5rem}.top-\[52px\]{top:52px}.top-2\.5{top:0.625rem}.z-10{z-index:10}.z-20{z-index:20}.z-30{z-index:30}.z-50{z-index:50}.col-span-2{grid-column:span 2 / span 2}.mx-auto{margin-left:auto;margin-right:auto}.mb-0\.5{margin-bottom:0.125rem}.mb-1{margin-bottom:0.25rem}.mb-1\.5{margin-bottom:0.375rem}.mt-2{margin-top:0.5rem}.mb-2{margin-bottom:0.5rem}.mt-1{margin-top:0.25rem}.mt-0\.5{margin-top:0.125rem}.inline-block{display:inline-block}.flex{display:flex}.inline-flex{display:inline-flex}.grid{display:grid}.hidden{display:none}.aspect-\[4\/3\]{aspect-ratio:4/3}.h-1\.5{height:0.375rem}.h-10{height:2.5rem}.h-3{height:0.75rem}.h-3\.5{height:0.875rem}.h-4{height:1rem}.h-7{height:1.75rem}.h-full{height:100%}.h-px{height:1px}.w-1\.5{width:0.375rem}.w-12{width:3rem}.w-3{width:0.75rem}.w-3\.5{width:0.875rem}.w-4{width:1rem}.w-7{width:1.75rem}.w-full{width:100%}.min-w-0{min-width:0px}.max-w-\[300px\]{max-width:300px}.flex-1{flex:1 1 0%}.shrink-0{flex-shrink:0}.-translate-x-1\/2{--tw-translate-x:-50%;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.-translate-y-1\/2{--tw-translate-y:-50%;transform:translate(var(--tw-translate-x), var(--tw-translate-y)) rotate(var(--tw-rotate)) skewX(var(--tw-skew-x)) skewY(var(--tw-skew-y)) scaleX(var(--tw-scale-x)) scaleY(var(--tw-scale-y))}.cursor-grab{cursor:grab}.cursor-pointer{cursor:pointer}.select-none{-webkit-user-select:none;user-select:none}.grid-cols-2{grid-template-columns:repeat(2, minmax(0, 1fr))}.flex-col{flex-direction:column}.flex-wrap{flex-wrap:wrap}.items-start{align-items:flex-start}.items-center{align-items:center}.justify-center{justify-content:center}.justify-between{justify-content:space-between}.gap-1{gap:0.25rem}.gap-1\.5{gap:0.375rem}.gap-2{gap:0.5rem}.gap-3{gap:0.75rem}.space-y-1 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.25rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.25rem * var(--tw-space-y-reverse))}.space-y-2 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.5rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.5rem * var(--tw-space-y-reverse))}.space-y-2\.5 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.625rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.625rem * var(--tw-space-y-reverse))}.space-y-3 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.75rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.75rem * var(--tw-space-y-reverse))}.space-y-3\.5 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(0.875rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(0.875rem * var(--tw-space-y-reverse))}.space-y-4 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1rem * var(--tw-space-y-reverse))}.space-y-6 > :not([hidden]) ~ :not([hidden]){--tw-space-y-reverse:0;margin-top:calc(1.5rem * calc(1 - var(--tw-space-y-reverse)));margin-bottom:calc(1.5rem * var(--tw-space-y-reverse))}.overflow-hidden{overflow:hidden}.overflow-y-auto{overflow-y:auto}.truncate{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.whitespace-nowrap{white-space:nowrap}.rounded{border-radius:0.25rem}.rounded-2xl{border-radius:1rem}.rounded-full{border-radius:9999px}.rounded-lg{border-radius:0.5rem}.rounded-md{border-radius:0.375rem}.rounded-xl{border-radius:0.75rem}.rounded-r-xl{border-top-right-radius:0.75rem;border-bottom-right-radius:0.75rem}.border{border-width:1px}.border-x-0{border-left-width:0px;border-right-width:0px}.border-b{border-bottom-width:1px}.border-t{border-top-width:1px}.border-t-0{border-top-width:0px}.border-\[\#2C3E35\]{--tw-border-opacity:1;border-color:rgb(44 62 53 / var(--tw-border-opacity, 1))}.border-\[\#2C3E35\]\/10{border-color:rgb(44 62 53 / 0.1)}.border-\[\#2C3E35\]\/15{border-color:rgb(44 62 53 / 0.15)}.border-\[\#2C3E35\]\/20{border-color:rgb(44 62 53 / 0.2)}.border-\[\#2C3E35\]\/40{border-color:rgb(44 62 53 / 0.4)}.bg-\[\#2C3E35\]{--tw-bg-opacity:1;background-color:rgb(44 62 53 / var(--tw-bg-opacity, 1))}.bg-\[\#2C3E35\]\/10{background-color:rgb(44 62 53 / 0.1)}.bg-\[\#2C3E35\]\/25{background-color:rgb(44 62 53 / 0.25)}.bg-\[\#2C3E35\]\/80{background-color:rgb(44 62 53 / 0.8)}.bg-\[\#2C3E35\]\/90{background-color:rgb(44 62 53 / 0.9)}.bg-\[\#E6E8E2\]\/60{background-color:rgb(230 232 226 / 0.6)}.bg-\[\#F4F5F0\]{--tw-bg-opacity:1;background-color:rgb(244 245 240 / var(--tw-bg-opacity, 1))}.bg-red-500\/30{background-color:rgb(239 68 68 / 0.3)}.bg-white\/10{background-color:rgb(255 255 255 / 0.1)}.bg-white\/15{background-color:rgb(255 255 255 / 0.15)}.bg-white\/40{background-color:rgb(255 255 255 / 0.4)}.bg-white\/70{background-color:rgb(255 255 255 / 0.7)}.bg-white\/75{background-color:rgb(255 255 255 / 0.75)}.bg-black{--tw-bg-opacity:1;background-color:rgb(0 0 0 / var(--tw-bg-opacity, 1))}.object-contain{object-fit:contain}.object-cover{object-fit:cover}.p-0\.5{padding:0.125rem}.p-1{padding:0.25rem}.p-2\.5{padding:0.625rem}.p-3{padding:0.75rem}.p-4{padding:1rem}.px-1\.5{padding-left:0.375rem;padding-right:0.375rem}.px-2{padding-left:0.5rem;padding-right:0.5rem}.px-2\.5{padding-left:0.625rem;padding-right:0.625rem}.px-3{padding-left:0.75rem;padding-right:0.75rem}.px-3\.5{padding-left:0.875rem;padding-right:0.875rem}.px-4{padding-left:1rem;padding-right:1rem}.px-5{padding-left:1.25rem;padding-right:1.25rem}.py-0\.5{padding-top:0.125rem;padding-bottom:0.125rem}.py-1{padding-top:0.25rem;padding-bottom:0.25rem}.py-1\.5{padding-top:0.375rem;padding-bottom:0.375rem}.py-2{padding-top:0.5rem;padding-bottom:0.5rem}.py-2\.5{padding-top:0.625rem;padding-bottom:0.625rem}.py-3{padding-top:0.75rem;padding-bottom:0.75rem}.py-3\.5{padding-top:0.875rem;padding-bottom:0.875rem}.pb-10{padding-bottom:2.5rem}.pr-2{padding-right:0.5rem}.pt-1{padding-top:0.25rem}.pt-6{padding-top:1.5rem}.text-center{text-align:center}.text-2xl{font-size:1.5rem;line-height:2rem}.text-\[10px\]{font-size:10px}.text-\[11px\]{font-size:11px}.text-base{font-size:1rem;line-height:1.5rem}.text-lg{font-size:1.125rem;line-height:1.75rem}.text-sm{font-size:0.875rem;line-height:1.25rem}.text-xs{font-size:0.75rem;line-height:1rem}.font-bold{font-weight:700}.font-medium{font-weight:500}.font-semibold{font-weight:600}.uppercase{text-transform:uppercase}.tabular-nums{--tw-numeric-spacing:tabular-nums;font-variant-numeric:var(--tw-ordinal) var(--tw-slashed-zero) var(--tw-numeric-figure) var(--tw-numeric-spacing) var(--tw-numeric-fraction)}.leading-relaxed{line-height:1.625}.tracking-\[0\.2em\]{letter-spacing:0.2em}.tracking-wide{letter-spacing:0.025em}.tracking-wider{letter-spacing:0.05em}.text-\[\#2C3E35\]{--tw-text-opacity:1;color:rgb(44 62 53 / var(--tw-text-opacity, 1))}.text-\[\#424F48\]{--tw-text-opacity:1;color:rgb(66 79 72 / var(--tw-text-opacity, 1))}.text-\[\#5E6E66\]{--tw-text-opacity:1;color:rgb(94 110 102 / var(--tw-text-opacity, 1))}.text-\[\#F4F5F0\]{--tw-text-opacity:1;color:rgb(244 245 240 / var(--tw-text-opacity, 1))}.underline{-webkit-text-decoration-line:underline;text-decoration-line:underline}.opacity-100{opacity:1}.opacity-80{opacity:0.8}.opacity-0{opacity:0}.shadow-md{--tw-shadow:0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);--tw-shadow-colored:0 4px 6px -1px var(--tw-shadow-color), 0 2px 4px -2px var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.shadow-sm{--tw-shadow:0 1px 2px 0 rgb(0 0 0 / 0.05);--tw-shadow-colored:0 1px 2px 0 var(--tw-shadow-color);box-shadow:var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow)}.backdrop-blur-sm{--tw-backdrop-blur:blur(4px);-webkit-backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia);backdrop-filter:var(--tw-backdrop-blur) var(--tw-backdrop-brightness) var(--tw-backdrop-contrast) var(--tw-backdrop-grayscale) var(--tw-backdrop-hue-rotate) var(--tw-backdrop-invert) var(--tw-backdrop-opacity) var(--tw-backdrop-saturate) var(--tw-backdrop-sepia)}.transition{transition-property:color, background-color, border-color, fill, stroke, opacity, box-shadow, transform, filter, -webkit-text-decoration-color, -webkit-backdrop-filter;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, backdrop-filter;transition-property:color, background-color, border-color, text-decoration-color, fill, stroke, opacity, box-shadow, transform, filter, backdrop-filter, -webkit-text-decoration-color, -webkit-backdrop-filter;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.transition-all{transition-property:all;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.transition-opacity{transition-property:opacity;transition-timing-function:cubic-bezier(0.4, 0, 0.2, 1);transition-duration:150ms}.duration-200{transition-duration:200ms}.duration-500{transition-duration:500ms}.hover\:bg-\[\#2C3E35\]\/10:hover{background-color:rgb(44 62 53 / 0.1)}.hover\:bg-\[\#2C3E35\]\/5:hover{background-color:rgb(44 62 53 / 0.05)}.hover\:bg-\[\#3A5045\]:hover{--tw-bg-opacity:1;background-color:rgb(58 80 69 / var(--tw-bg-opacity, 1))}.hover\:bg-red-500\/50:hover{background-color:rgb(239 68 68 / 0.5)}.hover\:bg-white:hover{--tw-bg-opacity:1;background-color:rgb(255 255 255 / var(--tw-bg-opacity, 1))}.hover\:bg-white\/20:hover{background-color:rgb(255 255 255 / 0.2)}.hover\:bg-white\/25:hover{background-color:rgb(255 255 255 / 0.25)}.hover\:bg-white\/60:hover{background-color:rgb(255 255 255 / 0.6)}.hover\:text-\[\#2C3E35\]:hover{--tw-text-opacity:1;color:rgb(44 62 53 / var(--tw-text-opacity, 1))}.hover\:underline:hover{-webkit-text-decoration-line:underline;text-decoration-line:underline}.active\:cursor-grabbing:active{cursor:grabbing}.disabled\:opacity-30:disabled{opacity:0.3}</style></head>
+<body>
+
+  <div class="h5-vertical-shell" id="h5Shell">
+    <div class="theme-watermark"></div>
+
+    <!-- 左侧边缘“右拉查看介绍”极简悬浮拉手（交互5：右拉查看介绍） -->
+    <div id="pullRightHandle" class="fixed top-1/2 -translate-y-1/2 z-30 cursor-grab active:cursor-grabbing select-none" style="left: max(0px, calc(50% - 215px));" title="向右拉动或点击查看建筑详细介绍">
+      <div class="bg-[#2C3E35]/90 text-[#F4F5F0] py-3 px-1.5 rounded-r-xl shadow-md flex flex-col items-center gap-1.5 backdrop-blur-sm">
+        <svg class="w-3.5 h-3.5 opacity-80 nudge-right" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"></path>
+        </svg>
+        <span class="text-[10px] tracking-[0.2em] font-medium" style="writing-mode: vertical-rl;">右拉看介绍</span>
+      </div>
+    </div>
+
+    <!-- 顶部吸顶导航栏：学校名称 + 编辑模式 + 音效 + 音乐 -->
+    <header class="sticky top-0 z-20 px-4 py-3 flex items-center justify-between unified-card border-x-0 border-t-0 gap-2">
+      <div class="min-w-0 flex-1">
+        <h1 id="schoolTitle" data-editable="config:name" class="font-serif-sc text-sm font-semibold tracking-wide text-[#2C3E35] truncate" spellcheck="false">Pick湛科·风光</h1>
+      </div>
+
+      <div class="flex items-center gap-1.5 shrink-0">
+        <!-- 全文/卡片编辑模式开关 -->
+        <button id="editModeBtn" type="button" class="h-7 px-2.5 rounded-full text-[11px] font-medium flex items-center gap-1 border border-[#2C3E35]/20 text-[#2C3E35] hover:bg-[#2C3E35]/5 transition bg-[#2C3E35] text-[#F4F5F0]">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"></path>
+          </svg>
+          <span id="editModeLabel">完成</span>
+        </button>
+
+        <!-- 交互3：音效开关 -->
+        <button id="sfxToggleBtn" type="button" class="h-7 px-2.5 rounded-full text-[11px] font-medium flex items-center gap-1 border border-[#2C3E35]/20 text-[#2C3E35] hover:bg-[#2C3E35]/5 transition">
+          <svg id="sfxIconSvg" class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M11 5L6 9H2v6h4l5 4V5zM15.54 8.46a5 5 0 010 7.07"></path>
+          </svg>
+          <span id="sfxLabel">音效</span>
+        </button>
+
+        <!-- 交互4：音乐开关 -->
+        <button id="bgmToggleBtn" type="button" class="h-7 px-2.5 rounded-full text-[11px] font-medium flex items-center gap-1 border border-[#2C3E35]/20 bg-[#2C3E35] text-[#F4F5F0] hover:bg-[#3A5045] transition">
+          <svg id="bgmDisc" class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 18V5l12-2v13M9 18a3 3 0 11-6 0 3 3 0 016 0zm12-2a3 3 0 11-6 0 3 3 0 016 0z"></path>
+          </svg>
+          <span id="bgmLabel">音乐</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- 编辑模式专属工具条（开启编辑后显示：新增/删除/排序卡片 + 导出HTML） -->
+    <div id="editToolbar" class="sticky top-[52px] z-20 px-4 py-2 bg-[#2C3E35] text-[#F4F5F0] text-[11px] flex items-center justify-between gap-2 shadow-sm hidden">
+      <div class="flex items-center gap-1.5 flex-wrap">
+        <button id="addCardBtn" type="button" class="px-2 py-1 rounded bg-white/15 hover:bg-white/25 transition">+ 新增卡片</button>
+        <button id="moveLeftBtn" type="button" class="px-2 py-1 rounded bg-white/10 hover:bg-white/20 transition">← 左移</button>
+        <button id="moveRightBtn" type="button" class="px-2 py-1 rounded bg-white/10 hover:bg-white/20 transition">右移 →</button>
+        <button id="deleteCardBtn" type="button" class="px-2 py-1 rounded bg-red-500/30 hover:bg-red-500/50 transition">删除当前</button>
+      </div>
+      <button id="exportHtmlBtn" type="button" class="px-2.5 py-1 rounded bg-[#F4F5F0] text-[#2C3E35] font-medium shrink-0 hover:bg-white transition">
+        导出 HTML
+      </button>
+    </div>
+
+    <!-- 竖向主内容流 -->
+    <main class="relative z-10 px-5 pt-6 pb-10 space-y-6">
+
+      <!-- 1. 竖向主题封面导语区 -->
+      <section class="text-center space-y-2 py-2">
+        <div data-editable="config:badge" class="anim-fade-up inline-block px-3 py-0.5 rounded-full border border-[#2C3E35]/20 text-[10px] tracking-[0.2em] text-[#5E6E66] uppercase" spellcheck="false"></div>
+        <h2 id="coverHeadline" data-editable="config:headline" class="anim-fade-up anim-delay-1 font-serif-sc text-2xl font-bold text-[#2C3E35] tracking-wide" spellcheck="false">一砖一瓦，四时风景</h2>
+        <p id="schoolSubtitle" data-editable="config:subtitle" class="anim-fade-up anim-delay-2 text-xs text-[#5E6E66] leading-relaxed max-w-[300px] mx-auto" spellcheck="false">漫步校园建筑与林荫水岸，左右滑动浏览，右拉查看建筑故事。</p>
+        <div class="anim-line w-12 h-px bg-[#2C3E35]/25 mx-auto mt-2"></div>
+      </section>
+
+      <!-- 2. 建筑与风景展示区（交互1：左右滑动查看更多 + 留空图片/视频位） -->
+      <section class="anim-fade-up anim-delay-3 unified-card rounded-2xl overflow-hidden shadow-sm">
+        <div class="px-4 py-2.5 border-b border-[#2C3E35]/10 flex items-center justify-between text-[11px] text-[#5E6E66]">
+          <span data-editable="config:galleryHint" spellcheck="false">左右滑动查看更多地标</span>
+          <div class="flex items-center gap-2">
+            <button id="prevSlideBtn" type="button" aria-label="上一个" class="p-1 rounded hover:bg-[#2C3E35]/10 disabled:opacity-30">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"></path>
+              </svg>
+            </button>
+            <span id="slideCounter" class="font-medium text-[#2C3E35] tabular-nums">2 / 5</span>
+            <button id="nextSlideBtn" type="button" aria-label="下一个" class="p-1 rounded hover:bg-[#2C3E35]/10 disabled:opacity-30">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"></path>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- 横向滑动舞台 -->
+        <div id="stageArea" class="relative overflow-hidden">
+          <div id="slidesTrack" class="slides-track" style="transform: translateX(-100%);">
+          <div class="w-full shrink-0 p-4 space-y-3 slide-card-inner slide-card-inactive" data-slide-index="0">
+            <div class="flex items-start justify-between gap-2">
+              <div class="min-w-0 flex-1">
+                <div class="text-[10px] tracking-wider text-[#5E6E66] mb-0.5 flex items-center gap-1 flex-wrap">
+                  <span data-editable="spot:tag" data-spot-index="0" spellcheck="false">建筑风貌</span>
+                  <span>·</span>
+                  <span data-editable="spot:location" data-spot-index="0" spellcheck="false">沿中轴线对称分布</span>
+                </div>
+                <h3 data-editable="spot:name" data-spot-index="0" class="font-serif-sc text-lg font-bold text-[#2C3E35] truncate" spellcheck="false">教学楼</h3>
+                <p data-editable="spot:subtitle" data-spot-index="0" class="text-xs text-[#5E6E66] truncate" spellcheck="false">光影交织的知识殿堂</p>
+              </div>
+
+              <div class="flex items-center rounded-lg border border-[#2C3E35]/15 p-0.5 shrink-0 text-[11px]">
+                <button type="button" data-action="switch-media" data-spot="bell-tower" data-mode="image" class="px-2.5 py-1 rounded-md transition bg-[#2C3E35] text-[#F4F5F0]">
+                  图片
+                </button>
+                <button type="button" data-action="switch-media" data-spot="bell-tower" data-mode="video" class="px-2.5 py-1 rounded-md transition text-[#5E6E66]">
+                  视频
+                </button>
+              </div>
+            </div>
+
+            <div class="relative w-full aspect-[4/3] rounded-xl overflow-hidden border border-[#2C3E35]/15 bg-[#E6E8E2]/60">
+              
+          <div class="relative w-full h-full">
+            <img src="blob:null/ff367d14-22d2-4317-b9ed-58b0d47baec1" alt="教学楼" class="w-full h-full object-cover">
+            <button type="button" data-action="upload-image" data-index="0" class="absolute bottom-2.5 right-2.5 px-2.5 py-1 rounded-full bg-[#2C3E35]/80 text-[#F4F5F0] text-[11px] backdrop-blur-sm">
+              替换图片
+            </button>
+          </div>
+        
+            </div>
+
+            <p data-editable="spot:summary" data-spot-index="0" class="text-xs text-[#424F48] leading-relaxed" spellcheck="false">学校最具生命力的建筑，温润的黄砖墙面与整点钟声，见证了一代代学子的求学岁月。</p>
+          </div>
+        
+          <div class="w-full shrink-0 p-4 space-y-3 slide-card-inner slide-card-active" data-slide-index="1">
+            <div class="flex items-start justify-between gap-2">
+              <div class="min-w-0 flex-1">
+                <div class="text-[10px] tracking-wider text-[#5E6E66] mb-0.5 flex items-center gap-1 flex-wrap">
+                  <span data-editable="spot:tag" data-spot-index="1" spellcheck="false">自然风景</span>
+                  <span>·</span>
+                  <span data-editable="spot:location" data-spot-index="1" spellcheck="false">校园西区生态湿地</span>
+                </div>
+                <h3 data-editable="spot:name" data-spot-index="1" class="font-serif-sc text-lg font-bold text-[#2C3E35] truncate" spellcheck="false">湖畔长廊</h3>
+                <p data-editable="spot:subtitle" data-spot-index="1" class="text-xs text-[#5E6E66] truncate" spellcheck="false">垂柳依依的生态水岸</p>
+              </div>
+
+              <div class="flex items-center rounded-lg border border-[#2C3E35]/15 p-0.5 shrink-0 text-[11px]">
+                <button type="button" data-action="switch-media" data-spot="lake-walk" data-mode="image" class="px-2.5 py-1 rounded-md transition bg-[#2C3E35] text-[#F4F5F0]">
+                  图片
+                </button>
+                <button type="button" data-action="switch-media" data-spot="lake-walk" data-mode="video" class="px-2.5 py-1 rounded-md transition text-[#5E6E66]">
+                  视频
+                </button>
+              </div>
+            </div>
+
+            <div class="relative w-full aspect-[4/3] rounded-xl overflow-hidden border border-[#2C3E35]/15 bg-[#E6E8E2]/60">
+              
+          <div class="relative w-full h-full">
+            <img src="blob:null/a6dcfecc-c97a-4f06-8ecb-84296bfa6c67" alt="湖畔长廊" class="w-full h-full object-cover">
+            <button type="button" data-action="upload-image" data-index="1" class="absolute bottom-2.5 right-2.5 px-2.5 py-1 rounded-full bg-[#2C3E35]/80 text-[#F4F5F0] text-[11px] backdrop-blur-sm">
+              替换图片
+            </button>
+          </div>
+        
+            </div>
+
+            <p data-editable="spot:summary" data-spot-index="1" class="text-xs text-[#424F48] leading-relaxed" spellcheck="false">串联东西校区的生态水系，沿湖修建的木栈道与九曲石桥，是师生散步与写生的天然氧吧。</p>
+          </div>
+        
+          <div class="w-full shrink-0 p-4 space-y-3 slide-card-inner slide-card-inactive" data-slide-index="2">
+            <div class="flex items-start justify-between gap-2">
+              <div class="min-w-0 flex-1">
+                <div class="text-[10px] tracking-wider text-[#5E6E66] mb-0.5 flex items-center gap-1 flex-wrap">
+                  <span data-editable="spot:tag" data-spot-index="2" spellcheck="false">活力空间</span>
+                  <span>·</span>
+                  <span data-editable="spot:location" data-spot-index="2" spellcheck="false">南区运动公园</span>
+                </div>
+                <h3 data-editable="spot:name" data-spot-index="2" class="font-serif-sc text-lg font-bold text-[#2C3E35] truncate" spellcheck="false">二期体育中心</h3>
+                <p data-editable="spot:subtitle" data-spot-index="2" class="text-xs text-[#5E6E66] truncate" spellcheck="false">流线穹顶下的青春时光</p>
+              </div>
+
+              <div class="flex items-center rounded-lg border border-[#2C3E35]/15 p-0.5 shrink-0 text-[11px]">
+                <button type="button" data-action="switch-media" data-spot="sports-dome" data-mode="image" class="px-2.5 py-1 rounded-md transition bg-[#2C3E35] text-[#F4F5F0]">
+                  图片
+                </button>
+                <button type="button" data-action="switch-media" data-spot="sports-dome" data-mode="video" class="px-2.5 py-1 rounded-md transition text-[#5E6E66]">
+                  视频
+                </button>
+              </div>
+            </div>
+
+            <div class="relative w-full aspect-[4/3] rounded-xl overflow-hidden border border-[#2C3E35]/15 bg-[#E6E8E2]/60">
+              
+          <div class="relative w-full h-full">
+            <img src="blob:null/68790bab-5974-4735-a9c6-acb8e5d9bc1a" alt="二期体育中心" class="w-full h-full object-cover">
+            <button type="button" data-action="upload-image" data-index="2" class="absolute bottom-2.5 right-2.5 px-2.5 py-1 rounded-full bg-[#2C3E35]/80 text-[#F4F5F0] text-[11px] backdrop-blur-sm">
+              替换图片
+            </button>
+          </div>
+        
+            </div>
+
+            <p data-editable="spot:summary" data-spot-index="2" class="text-xs text-[#424F48] leading-relaxed" spellcheck="false">集综合球馆与田径场区于一体，蓝色椭圆形跑道与室外白色伞状棚共同构成校园活力中心。</p>
+          </div>
+        
+          <div class="w-full shrink-0 p-4 space-y-3 slide-card-inner slide-card-inactive" data-slide-index="3">
+            <div class="flex items-start justify-between gap-2">
+              <div class="min-w-0 flex-1">
+                <div class="text-[10px] tracking-wider text-[#5E6E66] mb-0.5 flex items-center gap-1 flex-wrap">
+                  <span data-editable="spot:tag" data-spot-index="3" spellcheck="false">四季林荫</span>
+                  <span>·</span>
+                  <span data-editable="spot:location" data-spot-index="3" spellcheck="false">一期公寓东侧</span>
+                </div>
+                <h3 data-editable="spot:name" data-spot-index="3" class="font-serif-sc text-lg font-bold text-[#2C3E35] truncate" spellcheck="false">情人坡</h3>
+                <p data-editable="spot:subtitle" data-spot-index="3" class="text-xs text-[#5E6E66] truncate" spellcheck="false">春绿秋金的漫步佳境</p>
+              </div>
+
+              <div class="flex items-center rounded-lg border border-[#2C3E35]/15 p-0.5 shrink-0 text-[11px]">
+                <button type="button" data-action="switch-media" data-spot="ginkgo-avenue" data-mode="image" class="px-2.5 py-1 rounded-md transition text-[#5E6E66]">
+                  图片
+                </button>
+                <button type="button" data-action="switch-media" data-spot="ginkgo-avenue" data-mode="video" class="px-2.5 py-1 rounded-md transition bg-[#2C3E35] text-[#F4F5F0]">
+                  视频
+                </button>
+              </div>
+            </div>
+
+            <div class="relative w-full aspect-[4/3] rounded-xl overflow-hidden border border-[#2C3E35]/15 bg-[#E6E8E2]/60">
+              
+          <div class="relative w-full h-full bg-black">
+            <video src="blob:null/5e425966-9a9d-4448-a63b-cb80407ff221" controls="" playsinline="" class="w-full h-full object-contain"></video>
+            <button type="button" data-action="upload-video" data-index="3" class="absolute top-2.5 right-2.5 px-2.5 py-1 rounded-full bg-[#2C3E35]/80 text-[#F4F5F0] text-[11px] backdrop-blur-sm">
+              替换视频
+            </button>
+          </div>
+        
+            </div>
+
+            <p data-editable="spot:summary" data-spot-index="3" class="text-xs text-[#424F48] leading-relaxed" spellcheck="false">长达 600 米的林荫主干道连接教学区与生活区，两侧高树随四季变换呈现截然不同的校园色彩。</p>
+          </div>
+        
+          <div class="w-full shrink-0 p-4 space-y-3 slide-card-inner slide-card-inactive" data-slide-index="4">
+            <div class="flex items-start justify-between gap-2">
+              <div class="min-w-0 flex-1">
+                <div class="text-[10px] tracking-wider text-[#5E6E66] mb-0.5 flex items-center gap-1 flex-wrap">
+                  <span data-editable="spot:tag" data-spot-index="4" spellcheck="false">建筑风貌</span>
+                  <span>·</span>
+                  <span data-editable="spot:location" data-spot-index="4" spellcheck="false">坐落正中央</span>
+                </div>
+                <h3 data-editable="spot:name" data-spot-index="4" class="font-serif-sc text-lg font-bold text-[#2C3E35] truncate" spellcheck="false">图书馆</h3>
+                <p data-editable="spot:subtitle" data-spot-index="4" class="text-xs text-[#5E6E66] truncate" spellcheck="false">遨游知识的海洋</p>
+              </div>
+
+              <div class="flex items-center rounded-lg border border-[#2C3E35]/15 p-0.5 shrink-0 text-[11px]">
+                <button type="button" data-action="switch-media" data-spot="spot_1796970523842" data-mode="image" class="px-2.5 py-1 rounded-md transition bg-[#2C3E35] text-[#F4F5F0]">
+                  图片
+                </button>
+                <button type="button" data-action="switch-media" data-spot="spot_1796970523842" data-mode="video" class="px-2.5 py-1 rounded-md transition text-[#5E6E66]">
+                  视频
+                </button>
+              </div>
+            </div>
+
+            <div class="relative w-full aspect-[4/3] rounded-xl overflow-hidden border border-[#2C3E35]/15 bg-[#E6E8E2]/60">
+              
+          <div class="relative w-full h-full">
+            <img src="blob:null/27337549-6ca2-41a1-8392-f8e54dcdb16f" alt="图书馆" class="w-full h-full object-cover">
+            <button type="button" data-action="upload-image" data-index="4" class="absolute bottom-2.5 right-2.5 px-2.5 py-1 rounded-full bg-[#2C3E35]/80 text-[#F4F5F0] text-[11px] backdrop-blur-sm">
+              替换图片
+            </button>
+          </div>
+        
+            </div>
+
+            <p data-editable="spot:summary" data-spot-index="4" class="text-xs text-[#424F48] leading-relaxed" spellcheck="false">一座融合现代玻璃幕墙与中式屋顶的宏伟建筑</p>
+          </div>
+        </div>
+        </div>
+
+        <!-- 指示点与右拉提示 -->
+        <div class="px-4 py-3 border-t border-[#2C3E35]/10 flex items-center justify-between">
+          <div id="paginationDots" class="flex items-center gap-1.5">
+        <button type="button" data-action="goto-slide" data-index="0" aria-label="第1个" class="h-1.5 rounded-full transition-all w-1.5 bg-[#2C3E35]/25"></button>
+      
+        <button type="button" data-action="goto-slide" data-index="1" aria-label="第2个" class="h-1.5 rounded-full transition-all w-4 bg-[#2C3E35]"></button>
+      
+        <button type="button" data-action="goto-slide" data-index="2" aria-label="第3个" class="h-1.5 rounded-full transition-all w-1.5 bg-[#2C3E35]/25"></button>
+      
+        <button type="button" data-action="goto-slide" data-index="3" aria-label="第4个" class="h-1.5 rounded-full transition-all w-1.5 bg-[#2C3E35]/25"></button>
+      
+        <button type="button" data-action="goto-slide" data-index="4" aria-label="第5个" class="h-1.5 rounded-full transition-all w-1.5 bg-[#2C3E35]/25"></button>
+      </div>
+          <button id="inlineOpenDrawerBtn" type="button" class="text-[11px] font-medium text-[#2C3E35] flex items-center gap-1 hover:underline">
+            <span>右拉或点此查看详情</span>
+            <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"></path>
+            </svg>
+          </button>
+        </div>
+      </section>
+
+      <!-- 3. 竖向地标投票区（交互2：投票，与整体风格统一，直接竖向展示） -->
+      <section class="scroll-reveal unified-card rounded-2xl p-4 shadow-sm space-y-3.5 is-visible">
+        <div class="flex items-center justify-between">
+          <div>
+            <h3 data-editable="config:voteTitle" class="font-serif-sc text-base font-bold text-[#2C3E35]" spellcheck="false">最美校园地标投票</h3>
+            <p data-editable="config:voteSubtitle" class="text-[11px] text-[#5E6E66]" spellcheck="false">点击为喜欢的建筑或风景投上一票</p>
+          </div>
+          <span id="totalVotesText" class="text-[11px] text-[#5E6E66] tabular-nums">总计 552 票</span>
+        </div>
+
+        <!-- 当前选中景点的快捷投票按钮 -->
+        <div id="voteBtnWrap" class="relative">
+          <button id="voteBtn" type="button" class="w-full h-10 rounded-xl text-xs font-medium flex items-center justify-center gap-2 transition border border-[#2C3E35] bg-[#2C3E35] text-[#F4F5F0] hover:bg-[#3A5045]">
+            <svg id="voteHeartIcon" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"></path>
+            </svg>
+            <span id="voteBtnText">为「湖畔长廊」投票</span>
+            <span id="voteCountBadge" class="opacity-80 tabular-nums">142 票</span>
+          </button>
+        </div>
+
+        <!-- 竖向实时票数排行列表 -->
+        <div id="rankingList" class="space-y-2.5 pt-1">
+          <div class="p-2.5 rounded-xl border transition cursor-pointer border-[#2C3E35]/10 bg-white/40 hover:bg-white/60" data-action="jump-from-rank" data-id="bell-tower">
+            <div class="flex items-center justify-between text-xs mb-1.5">
+              <div class="flex items-center gap-2 text-[#2C3E35]">
+                <span class="w-4 text-[11px] text-[#5E6E66] tabular-nums">01</span>
+                <span class="font-medium">教学楼</span>
+                
+              </div>
+              <span class="text-[11px] font-medium text-[#2C3E35] tabular-nums">164 票 (30%)</span>
+            </div>
+            <div class="w-full h-1.5 rounded-full bg-[#2C3E35]/10 overflow-hidden">
+              <div class="h-full rounded-full bg-[#2C3E35] transition-all duration-500" style="width: 30%"></div>
+            </div>
+          </div>
+        
+          <div class="p-2.5 rounded-xl border transition cursor-pointer border-[#2C3E35]/10 bg-white/40 hover:bg-white/60" data-action="jump-from-rank" data-id="ginkgo-avenue">
+            <div class="flex items-center justify-between text-xs mb-1.5">
+              <div class="flex items-center gap-2 text-[#2C3E35]">
+                <span class="w-4 text-[11px] text-[#5E6E66] tabular-nums">02</span>
+                <span class="font-medium">情人坡</span>
+                
+              </div>
+              <span class="text-[11px] font-medium text-[#2C3E35] tabular-nums">151 票 (27%)</span>
+            </div>
+            <div class="w-full h-1.5 rounded-full bg-[#2C3E35]/10 overflow-hidden">
+              <div class="h-full rounded-full bg-[#2C3E35] transition-all duration-500" style="width: 27%"></div>
+            </div>
+          </div>
+        
+          <div class="p-2.5 rounded-xl border transition cursor-pointer border-[#2C3E35]/40 bg-white/75" data-action="jump-from-rank" data-id="lake-walk">
+            <div class="flex items-center justify-between text-xs mb-1.5">
+              <div class="flex items-center gap-2 text-[#2C3E35]">
+                <span class="w-4 text-[11px] text-[#5E6E66] tabular-nums">03</span>
+                <span class="font-medium">湖畔长廊</span>
+                
+              </div>
+              <span class="text-[11px] font-medium text-[#2C3E35] tabular-nums">142 票 (26%)</span>
+            </div>
+            <div class="w-full h-1.5 rounded-full bg-[#2C3E35]/10 overflow-hidden">
+              <div class="h-full rounded-full bg-[#2C3E35] transition-all duration-500" style="width: 26%"></div>
+            </div>
+          </div>
+        
+          <div class="p-2.5 rounded-xl border transition cursor-pointer border-[#2C3E35]/10 bg-white/40 hover:bg-white/60" data-action="jump-from-rank" data-id="sports-dome">
+            <div class="flex items-center justify-between text-xs mb-1.5">
+              <div class="flex items-center gap-2 text-[#2C3E35]">
+                <span class="w-4 text-[11px] text-[#5E6E66] tabular-nums">04</span>
+                <span class="font-medium">二期体育中心</span>
+                
+              </div>
+              <span class="text-[11px] font-medium text-[#2C3E35] tabular-nums">95 票 (17%)</span>
+            </div>
+            <div class="w-full h-1.5 rounded-full bg-[#2C3E35]/10 overflow-hidden">
+              <div class="h-full rounded-full bg-[#2C3E35] transition-all duration-500" style="width: 17%"></div>
+            </div>
+          </div>
+        
+          <div class="p-2.5 rounded-xl border transition cursor-pointer border-[#2C3E35]/10 bg-white/40 hover:bg-white/60" data-action="jump-from-rank" data-id="spot_1796970523842">
+            <div class="flex items-center justify-between text-xs mb-1.5">
+              <div class="flex items-center gap-2 text-[#2C3E35]">
+                <span class="w-4 text-[11px] text-[#5E6E66] tabular-nums">05</span>
+                <span class="font-medium">图书馆</span>
+                
+              </div>
+              <span class="text-[11px] font-medium text-[#2C3E35] tabular-nums">0 票 (0%)</span>
+            </div>
+            <div class="w-full h-1.5 rounded-full bg-[#2C3E35]/10 overflow-hidden">
+              <div class="h-full rounded-full bg-[#2C3E35] transition-all duration-500" style="width: 0%"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. 底部主题背景与素材编辑区 -->
+      <section class="scroll-reveal unified-card rounded-2xl p-4 space-y-2.5 text-xs text-[#5E6E66] is-visible">
+        <div class="flex items-center justify-between">
+          <span class="font-medium text-[#2C3E35]">素材与主题设置</span>
+          <div class="flex items-center gap-3">
+            <button id="resetEditsBtn" type="button" class="text-[11px] text-[#5E6E66] hover:text-[#2C3E35] underline">恢复默认内容</button>
+            <button id="resetVotesBtn" type="button" class="text-[11px] text-[#5E6E66] hover:text-[#2C3E35] underline">重置投票</button>
+          </div>
+        </div>
+        <p class="text-[11px] leading-relaxed">
+          点击右上角「编辑」可直接修改页面全部文字，并支持新增、删除或排序卡片；修改完成后点「导出 HTML」即可保存为可直接部署成二维码的新文件。
+        </p>
+        <div class="flex flex-wrap gap-2 pt-1">
+          <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#2C3E35]/20 text-[#2C3E35] text-[11px] font-medium cursor-pointer hover:bg-[#2C3E35]/5 transition">
+            <span>上传主题背景图</span>
+            <input id="customBgInput" type="file" accept="image/*" class="hidden">
+          </label>
+          <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#2C3E35]/20 text-[#2C3E35] text-[11px] font-medium cursor-pointer hover:bg-[#2C3E35]/5 transition">
+            <span>上传背景音乐</span>
+            <input id="customBgmInput" type="file" accept="audio/*" class="hidden">
+          </label>
+        </div>
+      </section>
+    </main>
+
+    <!-- 左侧“右拉查看介绍”详情抽屉（交互5，内部文字同样支持编辑） -->
+    <div id="detailDrawer" class="detail-drawer" aria-hidden="true">
+      <div id="drawerBackdrop" class="drawer-backdrop" style="opacity: 0;"></div>
+      <aside id="drawerPanel" class="drawer-panel" style="transform: translateX(-100%);">
+        <div class="flex items-center justify-between px-4 py-3.5 border-b border-[#2C3E35]/10">
+          <div class="min-w-0 flex-1 pr-2">
+            <span id="drawerTag" data-editable="spot:tag" class="text-[10px] tracking-wider text-[#5E6E66] inline-block" spellcheck="false">建筑风貌</span>
+            <h2 id="drawerTitle" data-editable="spot:name" class="font-serif-sc text-base font-bold text-[#2C3E35] truncate" spellcheck="false">图书馆</h2>
+          </div>
+          <button id="closeDrawerBtn" type="button" class="w-7 h-7 rounded-full border border-[#2C3E35]/15 flex items-center justify-center text-xs text-[#2C3E35] hover:bg-[#2C3E35]/5 shrink-0">
+            ✕
+          </button>
+        </div>
+
+        <div class="flex-1 overflow-y-auto no-scrollbar p-4 space-y-4 text-xs">
+          <div class="drawer-stagger p-3 rounded-xl bg-white/70 border border-[#2C3E35]/10">
+            <div class="text-[11px] font-semibold text-[#2C3E35] mb-1">建筑与风景概述</div>
+            <p id="drawerSummary" data-editable="spot:summary" class="leading-relaxed text-[#424F48]" spellcheck="false">一座融合现代玻璃幕墙与中式屋顶的宏伟建筑</p>
+          </div>
+
+          <div class="drawer-stagger grid grid-cols-2 gap-2" id="drawerSpecs">
+        <div class="p-2.5 rounded-xl bg-white/70 border border-[#2C3E35]/10">
+          <div class="text-[10px] text-[#5E6E66]">位置</div>
+          <div data-editable="spot:location" class="font-medium text-[#2C3E35] mt-0.5" spellcheck="false">坐落正中央</div>
+        </div>
+        <div class="p-2.5 rounded-xl bg-white/70 border border-[#2C3E35]/10">
+          <div class="text-[10px] text-[#5E6E66]">年代</div>
+          <div data-editable="spot:year" class="font-medium text-[#2C3E35] mt-0.5" spellcheck="false">年份建于2020年</div>
+        </div>
+        <div class="col-span-2 p-2.5 rounded-xl bg-white/70 border border-[#2C3E35]/10">
+          <div class="text-[10px] text-[#5E6E66]">建筑风格</div>
+          <div data-editable="spot:architect" class="font-medium text-[#2C3E35] mt-0.5" spellcheck="false">现代与中式结合的实际风格</div>
+        </div>
+      </div>
+
+          <div class="drawer-stagger space-y-1">
+            <h3 class="font-semibold text-[#2C3E35]">设计理念与人文记忆</h3>
+            <p id="drawerStory" data-editable="spot:story" class="leading-relaxed text-[#5E6E66]" spellcheck="false">中西合璧的恢宏外观与开放通透的大开空间，成为承载师生阅读记忆与求知精神的校园地标。</p>
+          </div>
+
+          <div class="drawer-stagger p-3 rounded-xl bg-white/70 border border-[#2C3E35]/10 space-y-1">
+            <h3 class="font-semibold text-[#2C3E35]">推荐拍摄机位</h3>
+            <p id="drawerPhotoTip" data-editable="spot:photoTip" class="leading-relaxed text-[#5E6E66]" spellcheck="false">建议在傍晚逆光时，能拍出暖色的轮廓氛围。</p>
+          </div>
+        </div>
+
+        <div class="px-4 py-3 border-t border-[#2C3E35]/10 text-[11px] text-[#5E6E66] flex items-center justify-between">
+          <span>向左滑动可收起</span>
+          <button id="drawerCloseFooterBtn" type="button" class="text-[#2C3E35] font-medium">收起 ←</button>
+        </div>
+      </aside>
+    </div>
+
+    <!-- 轻量提示 Toast -->
+    <div id="toastBox" class="pointer-events-none fixed top-14 left-1/2 -translate-x-1/2 z-50 px-3.5 py-1.5 rounded-full bg-[#2C3E35]/90 text-[#F4F5F0] text-xs shadow-md transition-opacity duration-200 whitespace-nowrap opacity-0">已载入「湖畔长廊」图片</div>
+  </div>
+
+  <!-- 隐藏的本地图片/视频选择器 -->
+  <input id="hiddenImagePicker" type="file" accept="image/*" class="hidden">
+  <input id="hiddenVideoPicker" type="file" accept="video/*" class="hidden">
+  <audio id="customBgmPlayer" loop="" playsinline=""></audio>
+
+  <script>
+    /* =========================================================================
+       【默认配置区】可通过页面右上角「编辑」直接修改并导出，也可在此手动编辑
+       ========================================================================= */
+    const DEFAULT_SCHOOL_CONFIG = {
+  "name": "Pick湛科·风光",
+  "badge": "",
+  "headline": "一砖一瓦，四时风景",
+  "subtitle": "漫步校园建筑与林荫水岸，左右滑动浏览，右拉查看建筑故事。",
+  "galleryHint": "左右滑动查看更多地标",
+  "voteTitle": "最美校园地标投票",
+  "voteSubtitle": "点击为喜欢的建筑或风景投上一票",
+  "themeBgUrl": "",
+  "bgmUrl": ""
+};
+
+    const DEFAULT_CAMPUS_SPOTS = [
+  {
+    "id": "bell-tower",
+    "tag": "建筑风貌",
+    "name": "教学楼",
+    "subtitle": "光影交织的知识殿堂",
+    "location": "沿中轴线对称分布",
+    "year": "始建于 2020 年",
+    "architect": "大面积立柱与规整的窗框",
+    "imageUrl": "./tsg.jpg",
+    "videoUrl": "./zxl.mp4",
+    "initialVotes": 14,
+    "summary": "学校最具生命力的建筑，温润的黄砖墙面与整点钟声，见证了一代代学子的求学岁月。",
+    "story": "红褐平顶楼宇沿轴线排布，连廊接青春，草木藏书声。",
+    "photoTip": "日落前 30 分钟的柔和侧光最能凸显黄砖质感，低角度广角构图可同时收录钟楼与草坪。"
+  },
+  {
+    "id": "lake-walk",
+    "tag": "自然风景",
+    "name": "湖畔长廊",
+    "subtitle": "垂柳依依的生态水岸",
+    "location": "校园西区生态湿地",
+    "year": "改造于 2019 年",
+    "architect": "亲水木栈道与石桥",
+    "imageUrl": "./zl.jpg",
+    "videoUrl": "./cl.mp4",
+    "initialVotes": 12,
+    "summary": "串联东西校区的生态水系，沿湖修建的木栈道与九曲石桥，是师生散步与写生的天然氧吧。",
+    "story": "湖心岛栖息着白鹭与黑天鹅，春末夏初睡莲盛开，微风拂过水面，书声与水声相伴。",
+    "photoTip": "雨后初晴的清晨常有薄雾，站在九曲桥中段用长焦镜头拍摄倒影尤为静谧。"
+  },
+  {
+    "id": "sports-dome",
+    "tag": "活力空间",
+    "name": "二期体育中心",
+    "subtitle": "流线穹顶下的青春时光",
+    "location": "南区运动公园",
+    "year": "落成于 2025 年",
+    "architect": "大跨度平面结构活力十足",
+    "imageUrl": "./tyc.jpg",
+    "videoUrl": "./yd.mp4",
+    "initialVotes": 95,
+    "summary": "集综合球馆与田径场区于一体，蓝色椭圆形跑道与室外白色伞状棚共同构成校园活力中心。",
+    "story": "傍晚场馆亮起暖白色轮廓灯，与田径场上的夜跑身影相映成趣，充满朝气。",
+    "photoTip": "日落后 15 分钟的蓝调时刻拍摄建筑外景灯光，画面层次最干净。"
+  },
+  {
+    "id": "ginkgo-avenue",
+    "tag": "四季林荫",
+    "name": "情人坡",
+    "subtitle": "春绿秋金的漫步佳境",
+    "location": "一期公寓东侧",
+    "year": "植树于 1999 年",
+    "architect": "双排乔木林荫道",
+    "imageUrl": "./qrp.jpg",
+    "videoUrl": "./hbxl.mp4",
+    "initialVotes": 21,
+    "summary": "长达 600 米的林荫主干道连接教学区与生活区，两侧高树随四季变换呈现截然不同的校园色彩。",
+    "story": "每年深秋毕业季时，同学们都会选择在此拍照留念，成为校园里最具仪式感的风景。",
+    "photoTip": "低机位利用两侧树干形成纵深透视线，拍摄漫步或骑行剪影。"
+  },
+  {
+    "id": "spot_1796970523842",
+    "tag": "建筑风貌",
+    "name": "图书馆",
+    "subtitle": "遨游知识的海洋",
+    "location": "坐落正中央",
+    "year": "年份建于2020年",
+    "architect": "现代与中式结合的实际风格",
+    "imageUrl": "./tsg.jpg",
+    "videoUrl": "./yg.mp4",
+    "initialVotes": 22,
+    "summary": "一座融合现代玻璃幕墙与中式屋顶的宏伟建筑",
+    "story": "中西合璧的恢宏外观与开放通透的大开空间，成为承载师生阅读记忆与求知精神的校园地标。",
+    "photoTip": "建议在傍晚逆光时，能拍出暖色的轮廓氛围。"
+  }
+];
+
+    let SCHOOL_CONFIG = JSON.parse(JSON.stringify(DEFAULT_SCHOOL_CONFIG));
+    let CAMPUS_SPOTS = JSON.parse(JSON.stringify(DEFAULT_CAMPUS_SPOTS));
+
+    /* =========================================================================
+       状态管理与本地持久化
+       ========================================================================= */
+    const VOTES_KEY = "campus_h5_vertical_votes_v99";
+    const CONTENT_KEY = "campus_h5_final_content_v1";
+
+    const state = {
+      currentIndex: 0,
+      editMode: false,
+      sfxEnabled: true,
+      bgmPlaying: false,
+      drawerOpen: false,
+      activeMediaTab: {},
+      votes: {},
+      votedIds: {},
+      uploadedImages: {},
+      uploadedVideos: {},
+      pendingUploadIndex: null
+    };
+
+    function loadSavedState() {
+      try {
+        const rawContent = localStorage.getItem(CONTENT_KEY);
+        if (rawContent) {
+          const parsed = JSON.parse(rawContent);
+          if (parsed.config) SCHOOL_CONFIG = { ...DEFAULT_SCHOOL_CONFIG, ...parsed.config };
+          if (Array.isArray(parsed.spots) && parsed.spots.length > 0) CAMPUS_SPOTS = parsed.spots;
+        }
+      } catch (e) {}
+
+      let savedVotes = null;
+      try {
+        const rawVotes = localStorage.getItem(VOTES_KEY);
+        if (rawVotes) savedVotes = JSON.parse(rawVotes);
+      } catch (e) {}
+
+      CAMPUS_SPOTS.forEach(spot => {
+        state.activeMediaTab[spot.id] = state.activeMediaTab[spot.id] || "image";
+        state.votes[spot.id] = (savedVotes && savedVotes.votes && typeof savedVotes.votes[spot.id] === "number")
+          ? savedVotes.votes[spot.id]
+          : (spot.initialVotes || 0);
+        state.votedIds[spot.id] = !!(savedVotes && savedVotes.votedIds && savedVotes.votedIds[spot.id]);
+      });
+    }
+
+    function saveVotesState() {
+      try {
+        localStorage.setItem(VOTES_KEY, JSON.stringify({
+          votes: state.votes,
+          votedIds: state.votedIds
+        }));
+      } catch (e) {}
+    }
+
+    function saveContentState() {
+      try {
+        localStorage.setItem(CONTENT_KEY, JSON.stringify({
+          config: SCHOOL_CONFIG,
+          spots: CAMPUS_SPOTS
+        }));
+      } catch (e) {}
+    }
+
+    /* =========================================================================
+       Web Audio API 音效与轻快卡林巴风背景音乐
+       ========================================================================= */
+    let audioCtx = null;
+    let bgmTimer = null;
+    let bgmStep = 0;
+
+    function ensureAudioCtx() {
+      if (!audioCtx) {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (Ctx) audioCtx = new Ctx();
+      }
+      if (audioCtx && audioCtx.state === "suspended") {
+        audioCtx.resume().catch(() => {});
+      }
+      return audioCtx;
+    }
+
+    function playSfx(type) {
+      if (!state.sfxEnabled) return;
+      const ctx = ensureAudioCtx();
+      if (!ctx) return;
+
+      const now = ctx.currentTime;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+
+      if (type === "swipe") {
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(320, now);
+        osc.frequency.exponentialRampToValueAtTime(480, now + 0.08);
+        gain.gain.setValueAtTime(0.06, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.1);
+        osc.start(now);
+        osc.stop(now + 0.11);
+      } else if (type === "vote") {
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(523.25, now);
+        osc.frequency.setValueAtTime(659.25, now + 0.07);
+        gain.gain.setValueAtTime(0.09, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
+        osc.start(now);
+        osc.stop(now + 0.25);
+      } else if (type === "drawer") {
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(260, now);
+        osc.frequency.exponentialRampToValueAtTime(360, now + 0.1);
+        gain.gain.setValueAtTime(0.05, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
+        osc.start(now);
+        osc.stop(now + 0.13);
+      } else {
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(580, now);
+        gain.gain.setValueAtTime(0.035, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.05);
+        osc.start(now);
+        osc.stop(now + 0.06);
+      }
+    }
+
+    const BGM_MELODY = [
+      587.33, 783.99, 987.77, 783.99,
+      880.00, 987.77, 1174.66, 0,
+      987.77, 880.00, 783.99, 659.25,
+      783.99, 880.00, 783.99, 0
+    ];
+    const BGM_BASS = [
+      196.00, 0, 293.66, 0,
+      220.00, 0, 293.66, 0,
+      164.81, 0, 246.94, 0,
+      196.00, 0, 293.66, 0
+    ];
+
+    function playBgmNote() {
+      if (!state.bgmPlaying) return;
+      const ctx = ensureAudioCtx();
+      if (!ctx) return;
+
+      const now = ctx.currentTime;
+      const idx = bgmStep % BGM_MELODY.length;
+      const freq = BGM_MELODY[idx];
+      const bass = BGM_BASS[idx];
+      bgmStep++;
+
+      if (freq > 0) {
+        const osc = ctx.createOscillator();
+        const overtone = ctx.createOscillator();
+        const gain = ctx.createGain();
+        const oGain = ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(freq, now);
+        overtone.type = "sine";
+        overtone.frequency.setValueAtTime(freq * 2, now);
+
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.linearRampToValueAtTime(0.045, now + 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
+
+        oGain.gain.setValueAtTime(0.001, now);
+        oGain.gain.linearRampToValueAtTime(0.012, now + 0.01);
+        oGain.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
+
+        osc.connect(gain);
+        overtone.connect(oGain);
+        gain.connect(ctx.destination);
+        oGain.connect(ctx.destination);
+        osc.start(now);
+        overtone.start(now);
+        osc.stop(now + 0.3);
+        overtone.stop(now + 0.16);
+      }
+
+      if (bass > 0) {
+        const bOsc = ctx.createOscillator();
+        const bGain = ctx.createGain();
+        bOsc.type = "sine";
+        bOsc.frequency.setValueAtTime(bass, now);
+        bGain.gain.setValueAtTime(0.001, now);
+        bGain.gain.linearRampToValueAtTime(0.026, now + 0.02);
+        bGain.gain.exponentialRampToValueAtTime(0.001, now + 0.38);
+        bOsc.connect(bGain);
+        bGain.connect(ctx.destination);
+        bOsc.start(now);
+        bOsc.stop(now + 0.4);
+      }
+    }
+
+    function startBgm() {
+      const customPlayer = document.getElementById("customBgmPlayer");
+      const activeUrl = customPlayer.getAttribute("data-custom-src") || SCHOOL_CONFIG.bgmUrl;
+      state.bgmPlaying = true;
+      if (activeUrl) {
+        if (customPlayer.src !== activeUrl) customPlayer.src = activeUrl;
+        customPlayer.play().catch(() => {});
+      } else {
+        if (bgmTimer) clearInterval(bgmTimer);
+        playBgmNote();
+        bgmTimer = setInterval(playBgmNote, 240);
+      }
+      updateMusicUI();
+    }
+
+    function stopBgm() {
+      state.bgmPlaying = false;
+      document.getElementById("customBgmPlayer").pause();
+      if (bgmTimer) {
+        clearInterval(bgmTimer);
+        bgmTimer = null;
+      }
+      updateMusicUI();
+    }
+
+    function toggleBgm() {
+      if (state.bgmPlaying) {
+        stopBgm();
+        showToast("背景音乐已暂停");
+      } else {
+        startBgm();
+        showToast("背景音乐已开启");
+      }
+    }
+
+    function updateMusicUI() {
+      const disc = document.getElementById("bgmDisc");
+      const label = document.getElementById("bgmLabel");
+      if (state.bgmPlaying) {
+        disc.classList.add("music-spinning");
+        label.textContent = "播放中";
+      } else {
+        disc.classList.remove("music-spinning");
+        label.textContent = "音乐";
+      }
+    }
+
+    function updateSfxUI() {
+      const btn = document.getElementById("sfxToggleBtn");
+      const label = document.getElementById("sfxLabel");
+      if (state.sfxEnabled) {
+        btn.classList.remove("opacity-50");
+        label.textContent = "音效";
+      } else {
+        btn.classList.add("opacity-50");
+        label.textContent = "静音";
+      }
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const box = document.getElementById("toastBox");
+      box.textContent = msg;
+      box.classList.remove("opacity-0");
+      box.classList.add("opacity-100");
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        box.classList.remove("opacity-100");
+        box.classList.add("opacity-0");
+      }, 1900);
+    }
+
+    /* =========================================================================
+       编辑模式控制：所有文字 & 卡片可编辑
+       ========================================================================= */
+    function renderStaticTexts() {
+      document.querySelectorAll("[data-editable^='config:']").forEach(el => {
+        const key = el.dataset.editable.split(":")[1];
+        if (typeof SCHOOL_CONFIG[key] === "string") {
+          el.textContent = SCHOOL_CONFIG[key];
+        }
+      });
+    }
+
+    function applyEditableAttributes() {
+      const shell = document.getElementById("h5Shell");
+      shell.classList.toggle("edit-mode", state.editMode);
+      document.getElementById("editToolbar").classList.toggle("hidden", !state.editMode);
+      document.getElementById("editModeLabel").textContent = state.editMode ? "完成" : "编辑";
+
+      const editBtn = document.getElementById("editModeBtn");
+      if (state.editMode) {
+        editBtn.classList.add("bg-[#2C3E35]", "text-[#F4F5F0]");
+      } else {
+        editBtn.classList.remove("bg-[#2C3E35]", "text-[#F4F5F0]");
+      }
+
+      document.querySelectorAll("[data-editable]").forEach(el => {
+        if (state.editMode) {
+          el.setAttribute("contenteditable", "true");
+          el.setAttribute("spellcheck", "false");
+        } else {
+          el.removeAttribute("contenteditable");
+        }
+      });
+    }
+
+    function toggleEditMode() {
+      state.editMode = !state.editMode;
+      playSfx("tap");
+      applyEditableAttributes();
+      showToast(state.editMode ? "已开启编辑模式：点击任意文字即可修改" : "已保存修改并退出编辑模式");
+    }
+
+    function bindEditableHandlers() {
+      // 实时保存所有可编辑文字
+      document.getElementById("h5Shell").addEventListener("input", e => {
+        const target = e.target.closest("[data-editable]");
+        if (!target) return;
+        const [scope, field] = target.dataset.editable.split(":");
+        const val = target.textContent.trim();
+
+        if (scope === "config") {
+          SCHOOL_CONFIG[field] = val;
+        } else if (scope === "spot") {
+          const idx = target.dataset.spotIndex !== undefined ? Number(target.dataset.spotIndex) : state.currentIndex;
+          const spot = CAMPUS_SPOTS[idx];
+          if (spot) {
+            spot[field] = val;
+            if (field === "name") {
+              updateVoteUI();
+              renderRankingList();
+              if (state.drawerOpen && idx === state.currentIndex) {
+                document.getElementById("drawerTitle").textContent = val;
+              }
+            }
+          }
+        }
+        saveContentState();
+      });
+    }
+
+    /* =========================================================================
+       卡片增删与排序
+       ========================================================================= */
+    function addNewCard() {
+      const newId = "spot_" + Date.now();
+      const newSpot = {
+        id: newId,
+        tag: "校园风景",
+        name: "新建地标卡片",
+        subtitle: "点击文字即可编辑副标题",
+        location: "校园位置",
+        year: "年份",
+        architect: "建筑或景观特色",
+        imageUrl: "",
+        videoUrl: "",
+        initialVotes: 0,
+        summary: "点击这里编写该建筑或风景的简要介绍。",
+        story: "点击这里补充设计理念、历史故事或校园记忆。",
+        photoTip: "点击这里填写推荐拍摄时间与打卡机位。"
+      };
+      CAMPUS_SPOTS.push(newSpot);
+      state.activeMediaTab[newId] = "image";
+      state.votes[newId] = 0;
+      state.votedIds[newId] = false;
+      state.currentIndex = CAMPUS_SPOTS.length - 1;
+      saveContentState();
+      saveVotesState();
+      renderSlides();
+      applyEditableAttributes();
+      playSfx("vote");
+      showToast("已新增一张卡片，可继续编辑文字和图片");
+    }
+
+    function moveCurrentCard(dir) {
+      const targetIdx = state.currentIndex + dir;
+      if (targetIdx < 0 || targetIdx >= CAMPUS_SPOTS.length) return;
+      const temp = CAMPUS_SPOTS[state.currentIndex];
+      CAMPUS_SPOTS[state.currentIndex] = CAMPUS_SPOTS[targetIdx];
+      CAMPUS_SPOTS[targetIdx] = temp;
+      state.currentIndex = targetIdx;
+      saveContentState();
+      renderSlides();
+      applyEditableAttributes();
+      playSfx("swipe");
+      showToast(dir < 0 ? "卡片已左移" : "卡片已右移");
+    }
+
+    function deleteCurrentCard() {
+      if (CAMPUS_SPOTS.length <= 1) {
+        showToast("至少保留 1 张展示卡片");
+        return;
+      }
+      const removed = CAMPUS_SPOTS.splice(state.currentIndex, 1)[0];
+      if (state.currentIndex >= CAMPUS_SPOTS.length) {
+        state.currentIndex = CAMPUS_SPOTS.length - 1;
+      }
+      saveContentState();
+      renderSlides();
+      applyEditableAttributes();
+      playSfx("tap");
+      showToast(`已删除「${removed.name}」`);
+    }
+
+    function exportStandaloneHtml() {
+      // 克隆当前文档源码，并将最新的 SCHOOL_CONFIG 与 CAMPUS_SPOTS 写回默认配置区
+      const cloneDoc = document.documentElement.cloneNode(true);
+      cloneDoc.querySelector("#h5Shell").classList.remove("edit-mode");
+      cloneDoc.querySelector("#editToolbar").classList.add("hidden");
+      cloneDoc.querySelectorAll("[contenteditable]").forEach(el => el.removeAttribute("contenteditable"));
+      cloneDoc.querySelectorAll(".vote-particle").forEach(el => el.remove());
+
+      let htmlText = "<!DOCTYPE html>\n" + cloneDoc.outerHTML;
+      const cfgJson = JSON.stringify(SCHOOL_CONFIG, null, 2);
+      const spotsJson = JSON.stringify(CAMPUS_SPOTS, null, 2);
+
+      htmlText = htmlText.replace(
+        /const DEFAULT_SCHOOL_CONFIG = [\s\S]*?;\s*\n\s*const DEFAULT_CAMPUS_SPOTS = [\s\S]*?;/,
+        `const DEFAULT_SCHOOL_CONFIG = ${cfgJson};\n\n    const DEFAULT_CAMPUS_SPOTS = ${spotsJson};`
+      );
+
+      const blob = new Blob([htmlText], { type: "text/html;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "campus_h5_edited.html";
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      playSfx("vote");
+      showToast("已导出包含最新文字与卡片的 HTML 文件");
+    }
+
+    /* =========================================================================
+       渲染景点卡片（图片/视频留空 + 所有文字支持编辑）
+       ========================================================================= */
+    function renderSlides() {
+      const track = document.getElementById("slidesTrack");
+      track.innerHTML = CAMPUS_SPOTS.map((spot, idx) => {
+        const imgSrc = state.uploadedImages[spot.id] || spot.imageUrl;
+        const vidSrc = state.uploadedVideos[spot.id] || spot.videoUrl;
+        const activeTab = state.activeMediaTab[spot.id] || "image";
+
+        return `
+          <div class="w-full shrink-0 p-4 space-y-3 slide-card-inner ${idx === state.currentIndex ? 'slide-card-active' : 'slide-card-inactive'}" data-slide-index="${idx}">
+            <div class="flex items-start justify-between gap-2">
+              <div class="min-w-0 flex-1">
+                <div class="text-[10px] tracking-wider text-[#5E6E66] mb-0.5 flex items-center gap-1 flex-wrap">
+                  <span data-editable="spot:tag" data-spot-index="${idx}">${spot.tag}</span>
+                  <span>·</span>
+                  <span data-editable="spot:location" data-spot-index="${idx}">${spot.location}</span>
+                </div>
+                <h3 data-editable="spot:name" data-spot-index="${idx}" class="font-serif-sc text-lg font-bold text-[#2C3E35] truncate">${spot.name}</h3>
+                <p data-editable="spot:subtitle" data-spot-index="${idx}" class="text-xs text-[#5E6E66] truncate">${spot.subtitle}</p>
+              </div>
+
+              <div class="flex items-center rounded-lg border border-[#2C3E35]/15 p-0.5 shrink-0 text-[11px]">
+                <button type="button" data-action="switch-media" data-spot="${spot.id}" data-mode="image"
+                  class="px-2.5 py-1 rounded-md transition ${activeTab === "image" ? "bg-[#2C3E35] text-[#F4F5F0]" : "text-[#5E6E66]"}">
+                  图片
+                </button>
+                <button type="button" data-action="switch-media" data-spot="${spot.id}" data-mode="video"
+                  class="px-2.5 py-1 rounded-md transition ${activeTab === "video" ? "bg-[#2C3E35] text-[#F4F5F0]" : "text-[#5E6E66]"}">
+                  视频
+                </button>
+              </div>
+            </div>
+
+            <div class="relative w-full aspect-[4/3] rounded-xl overflow-hidden border border-[#2C3E35]/15 bg-[#E6E8E2]/60">
+              ${activeTab === "image" ? renderImageSlot(spot, idx, imgSrc) : renderVideoSlot(spot, idx, vidSrc)}
+            </div>
+
+            <p data-editable="spot:summary" data-spot-index="${idx}" class="text-xs text-[#424F48] leading-relaxed">${spot.summary}</p>
+          </div>
+        `;
+      }).join("");
+
+      updateSlidePosition(false);
+      applyEditableAttributes();
+    }
+
+    function renderImageSlot(spot, idx, imgSrc) {
+      if (imgSrc) {
+        return `
+          <div class="relative w-full h-full">
+            <img src="${imgSrc}" alt="${spot.name}" class="w-full h-full object-cover" />
+            <button type="button" data-action="upload-image" data-index="${idx}"
+              class="absolute bottom-2.5 right-2.5 px-2.5 py-1 rounded-full bg-[#2C3E35]/80 text-[#F4F5F0] text-[11px] backdrop-blur-sm">
+              替换图片
+            </button>
+          </div>
+        `;
+      }
+      return `
+        <button type="button" data-action="upload-image" data-index="${idx}"
+          class="w-full h-full flex flex-col items-center justify-center p-4 text-center hover:bg-[#2C3E35]/5 transition">
+          <svg class="w-7 h-7 text-[#5E6E66] mb-2" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+          </svg>
+          <div class="text-xs font-medium text-[#2C3E35]">图片展位已留空 · 点击添加照片</div>
+          <div class="text-[11px] text-[#5E6E66] mt-1">支持本地预览或编辑图片链接</div>
+        </button>
+      `;
+    }
+
+    function renderVideoSlot(spot, idx, vidSrc) {
+      if (vidSrc) {
+        return `
+          <div class="relative w-full h-full bg-black">
+            <video src="${vidSrc}" controls playsinline class="w-full h-full object-contain"></video>
+            <button type="button" data-action="upload-video" data-index="${idx}"
+              class="absolute top-2.5 right-2.5 px-2.5 py-1 rounded-full bg-[#2C3E35]/80 text-[#F4F5F0] text-[11px] backdrop-blur-sm">
+              替换视频
+            </button>
+          </div>
+        `;
+      }
+      return `
+        <button type="button" data-action="upload-video" data-index="${idx}"
+          class="w-full h-full flex flex-col items-center justify-center p-4 text-center hover:bg-[#2C3E35]/5 transition">
+          <svg class="w-7 h-7 text-[#5E6E66] mb-2" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"/>
+          </svg>
+          <div class="text-xs font-medium text-[#2C3E35]">视频展位已留空 · 点击添加视频</div>
+          <div class="text-[11px] text-[#5E6E66] mt-1">支持本地预览或编辑视频链接</div>
+        </button>
+      `;
+    }
+
+    /* =========================================================================
+       交互 1：左右滑动查看更多
+       ========================================================================= */
+    function updateSlidePosition(playSound = true) {
+      const track = document.getElementById("slidesTrack");
+      track.classList.remove("dragging");
+      track.style.transform = `translateX(-${state.currentIndex * 100}%)`;
+
+      if (playSound) playSfx("swipe");
+
+      const dots = document.getElementById("paginationDots");
+      dots.innerHTML = CAMPUS_SPOTS.map((_, i) => `
+        <button type="button" data-action="goto-slide" data-index="${i}" aria-label="第${i + 1}个"
+          class="h-1.5 rounded-full transition-all ${i === state.currentIndex ? "w-4 bg-[#2C3E35]" : "w-1.5 bg-[#2C3E35]/25"}"></button>
+      `).join("");
+
+      document.querySelectorAll("[data-slide-index]").forEach((el, i) => {
+        el.classList.toggle("slide-card-active", i === state.currentIndex);
+        el.classList.toggle("slide-card-inactive", i !== state.currentIndex);
+      });
+      document.getElementById("slideCounter").textContent = `${state.currentIndex + 1} / ${CAMPUS_SPOTS.length}`;
+      document.getElementById("prevSlideBtn").disabled = state.currentIndex === 0;
+      document.getElementById("nextSlideBtn").disabled = state.currentIndex === CAMPUS_SPOTS.length - 1;
+
+      updateVoteUI();
+      renderRankingList();
+      if (state.drawerOpen) populateDrawerContent();
+    }
+
+    function goToSlide(index) {
+      const clamped = Math.max(0, Math.min(CAMPUS_SPOTS.length - 1, index));
+      if (clamped !== state.currentIndex) {
+        state.currentIndex = clamped;
+        updateSlidePosition(true);
+      } else {
+        updateSlidePosition(false);
+      }
+    }
+
+    function initHorizontalSwipe() {
+      const stage = document.getElementById("stageArea");
+      const track = document.getElementById("slidesTrack");
+      let startX = 0, startY = 0, deltaX = 0, isSwiping = false, isHorizontal = null;
+
+      function onStart(clientX, clientY, target) {
+        if (state.editMode && target.closest("[data-editable]")) return;
+        if (target.closest("video") || target.closest("button")) return;
+        startX = clientX;
+        startY = clientY;
+        deltaX = 0;
+        isSwiping = true;
+        isHorizontal = null;
+      }
+
+      function onMove(clientX, clientY) {
+        if (!isSwiping) return;
+        const dx = clientX - startX;
+        const dy = clientY - startY;
+        if (isHorizontal === null && (Math.abs(dx) > 6 || Math.abs(dy) > 6)) {
+          isHorizontal = Math.abs(dx) > Math.abs(dy);
+        }
+        if (!isHorizontal) return;
+        deltaX = dx;
+        track.classList.add("dragging");
+        const width = stage.clientWidth || 360;
+        track.style.transform = `translateX(${-state.currentIndex * 100 + (deltaX / width) * 100}%)`;
+      }
+
+      function onEnd() {
+        if (!isSwiping) return;
+        isSwiping = false;
+        track.classList.remove("dragging");
+        if (isHorizontal) {
+          if (deltaX < -45 && state.currentIndex < CAMPUS_SPOTS.length - 1) {
+            goToSlide(state.currentIndex + 1);
+            return;
+          } else if (deltaX > 45 && state.currentIndex > 0) {
+            goToSlide(state.currentIndex - 1);
+            return;
+          }
+        }
+        updateSlidePosition(false);
+      }
+
+      stage.addEventListener("touchstart", e => onStart(e.touches[0].clientX, e.touches[0].clientY, e.target), { passive: true });
+      stage.addEventListener("touchmove", e => onMove(e.touches[0].clientX, e.touches[0].clientY), { passive: true });
+      stage.addEventListener("touchend", onEnd);
+
+      stage.addEventListener("mousedown", e => onStart(e.clientX, e.clientY, e.target));
+      window.addEventListener("mousemove", e => onMove(e.clientX, e.clientY));
+      window.addEventListener("mouseup", onEnd);
+    }
+
+    /* =========================================================================
+       交互 5：右拉查看介绍
+       ========================================================================= */
+    function populateDrawerContent() {
+      const spot = CAMPUS_SPOTS[state.currentIndex];
+      if (!spot) return;
+      document.getElementById("drawerTag").textContent = spot.tag;
+      document.getElementById("drawerTitle").textContent = spot.name;
+      document.getElementById("drawerSummary").textContent = spot.summary;
+      document.getElementById("drawerStory").textContent = spot.story;
+      document.getElementById("drawerPhotoTip").textContent = spot.photoTip;
+
+      document.getElementById("drawerSpecs").innerHTML = `
+        <div class="p-2.5 rounded-xl bg-white/70 border border-[#2C3E35]/10">
+          <div class="text-[10px] text-[#5E6E66]">位置</div>
+          <div data-editable="spot:location" class="font-medium text-[#2C3E35] mt-0.5">${spot.location}</div>
+        </div>
+        <div class="p-2.5 rounded-xl bg-white/70 border border-[#2C3E35]/10">
+          <div class="text-[10px] text-[#5E6E66]">年代</div>
+          <div data-editable="spot:year" class="font-medium text-[#2C3E35] mt-0.5">${spot.year}</div>
+        </div>
+        <div class="col-span-2 p-2.5 rounded-xl bg-white/70 border border-[#2C3E35]/10">
+          <div class="text-[10px] text-[#5E6E66]">建筑风格</div>
+          <div data-editable="spot:architect" class="font-medium text-[#2C3E35] mt-0.5">${spot.architect}</div>
+        </div>
+      `;
+      applyEditableAttributes();
+    }
+
+    function openDrawer(playSound = true) {
+      populateDrawerContent();
+      state.drawerOpen = true;
+      const drawer = document.getElementById("detailDrawer");
+      const panel = document.getElementById("drawerPanel");
+      const backdrop = document.getElementById("drawerBackdrop");
+      drawer.classList.remove("dragging");
+      drawer.classList.add("open");
+      drawer.setAttribute("aria-hidden", "false");
+      panel.style.transform = "translateX(0%)";
+      backdrop.style.opacity = "1";
+      if (playSound) playSfx("drawer");
+    }
+
+    function closeDrawer(playSound = true) {
+      state.drawerOpen = false;
+      const drawer = document.getElementById("detailDrawer");
+      const panel = document.getElementById("drawerPanel");
+      const backdrop = document.getElementById("drawerBackdrop");
+      drawer.classList.remove("dragging", "open");
+      drawer.setAttribute("aria-hidden", "true");
+      panel.style.transform = "translateX(-100%)";
+      backdrop.style.opacity = "0";
+      if (playSound) playSfx("tap");
+      renderSlides();
+    }
+
+    function initPullRightDrawer() {
+      const handle = document.getElementById("pullRightHandle");
+      const drawer = document.getElementById("detailDrawer");
+      const panel = document.getElementById("drawerPanel");
+      const backdrop = document.getElementById("drawerBackdrop");
+
+      let pulling = false, startX = 0, currentDx = 0, moved = false;
+
+      function startPull(clientX) {
+        if (state.drawerOpen) return;
+        populateDrawerContent();
+        pulling = true;
+        moved = false;
+        startX = clientX;
+        currentDx = 0;
+        drawer.classList.add("dragging", "open");
+      }
+
+      function movePull(clientX) {
+        if (!pulling) return;
+        const dx = Math.max(0, clientX - startX);
+        if (dx > 4) moved = true;
+        currentDx = dx;
+        const panelWidth = panel.clientWidth || 320;
+        const progress = Math.min(1, dx / panelWidth);
+        panel.style.transform = `translateX(${(progress - 1) * 100}%)`;
+        backdrop.style.opacity = String(progress);
+      }
+
+      function endPull() {
+        if (!pulling) return;
+        pulling = false;
+        drawer.classList.remove("dragging");
+        if (!moved) {
+          openDrawer(true);
+          return;
+        }
+        const panelWidth = panel.clientWidth || 320;
+        if (currentDx > panelWidth * 0.25) openDrawer(true);
+        else closeDrawer(false);
+      }
+
+      handle.addEventListener("touchstart", e => startPull(e.touches[0].clientX), { passive: true });
+      handle.addEventListener("mousedown", e => { e.preventDefault(); startPull(e.clientX); });
+      window.addEventListener("touchmove", e => movePull(e.touches[0].clientX), { passive: true });
+      window.addEventListener("touchend", endPull);
+      window.addEventListener("mousemove", e => movePull(e.clientX));
+      window.addEventListener("mouseup", endPull);
+
+      let dStartX = 0, dPulling = false, dDx = 0;
+      panel.addEventListener("touchstart", e => {
+        if (state.editMode && e.target.closest("[data-editable]")) return;
+        dStartX = e.touches[0].clientX;
+        dPulling = true;
+        dDx = 0;
+      }, { passive: true });
+      panel.addEventListener("touchmove", e => {
+        if (!dPulling) return;
+        const dx = Math.min(0, e.touches[0].clientX - dStartX);
+        dDx = dx;
+        if (dx < -5) {
+          drawer.classList.add("dragging");
+          const w = panel.clientWidth || 320;
+          const p = Math.max(0, 1 + dx / w);
+          panel.style.transform = `translateX(${(p - 1) * 100}%)`;
+          backdrop.style.opacity = String(p);
+        }
+      }, { passive: true });
+      panel.addEventListener("touchend", () => {
+        if (!dPulling) return;
+        dPulling = false;
+        drawer.classList.remove("dragging");
+        if (dDx < -65) closeDrawer(true);
+        else openDrawer(false);
+      });
+
+      backdrop.addEventListener("click", () => closeDrawer(true));
+      document.getElementById("closeDrawerBtn").addEventListener("click", () => closeDrawer(true));
+      document.getElementById("drawerCloseFooterBtn").addEventListener("click", () => closeDrawer(true));
+      document.getElementById("inlineOpenDrawerBtn").addEventListener("click", () => openDrawer(true));
+    }
+
+    /* =========================================================================
+       交互 2：统一风格的竖向投票区
+       ========================================================================= */
+    function updateVoteUI() {
+      const spot = CAMPUS_SPOTS[state.currentIndex];
+      if (!spot) return;
+      const voted = !!state.votedIds[spot.id];
+      const count = state.votes[spot.id] || 0;
+
+      const btn = document.getElementById("voteBtn");
+      const icon = document.getElementById("voteHeartIcon");
+      const text = document.getElementById("voteBtnText");
+      const badge = document.getElementById("voteCountBadge");
+
+      badge.textContent = `${count} 票`;
+      if (voted) {
+        icon.setAttribute("fill", "currentColor");
+        text.textContent = `已投票给「${spot.name}」`;
+        btn.classList.remove("bg-[#2C3E35]", "text-[#F4F5F0]");
+        btn.classList.add("bg-transparent", "text-[#2C3E35]");
+      } else {
+        icon.setAttribute("fill", "none");
+        text.textContent = `为「${spot.name}」投票`;
+        btn.classList.remove("bg-transparent", "text-[#2C3E35]");
+        btn.classList.add("bg-[#2C3E35]", "text-[#F4F5F0]");
+      }
+    }
+
+    function spawnVoteParticles() {
+      const wrap = document.getElementById("voteBtnWrap");
+      if (!wrap) return;
+      const dirs = [[-26,-22],[0,-28],[26,-22],[-30,8],[30,8],[-16,20],[16,20]];
+      dirs.forEach(([tx, ty]) => {
+        const dot = document.createElement("span");
+        dot.className = "vote-particle";
+        dot.style.left = "50%";
+        dot.style.top = "50%";
+        dot.style.setProperty("--tx", `${tx}px`);
+        dot.style.setProperty("--ty", `${ty}px`);
+        wrap.appendChild(dot);
+        setTimeout(() => dot.remove(), 600);
+      });
+    }
+
+    function toggleVoteForSpot(spotId) {
+      const spot = CAMPUS_SPOTS.find(s => s.id === spotId);
+      if (!spot) return;
+      const wasVoted = !!state.votedIds[spotId];
+      if (wasVoted) {
+        state.votedIds[spotId] = false;
+        state.votes[spotId] = Math.max(0, (state.votes[spotId] || 1) - 1);
+        playSfx("tap");
+        showToast(`已取消「${spot.name}」投票`);
+      } else {
+        state.votedIds[spotId] = true;
+        state.votes[spotId] = (state.votes[spotId] || 0) + 1;
+        playSfx("vote");
+        const heartIcon = document.getElementById("voteHeartIcon");
+        heartIcon.classList.remove("pop-heart");
+        void heartIcon.offsetWidth;
+        heartIcon.classList.add("pop-heart");
+        spawnVoteParticles();
+        showToast(`已为「${spot.name}」投票`);
+      }
+      saveVotesState();
+      updateVoteUI();
+      renderRankingList();
+    }
+
+    function renderRankingList() {
+      const sorted = [...CAMPUS_SPOTS].sort((a, b) => (state.votes[b.id] || 0) - (state.votes[a.id] || 0));
+      const total = sorted.reduce((acc, s) => acc + (state.votes[s.id] || 0), 0);
+      document.getElementById("totalVotesText").textContent = `总计 ${total} 票`;
+
+      const listEl = document.getElementById("rankingList");
+      listEl.innerHTML = sorted.map((spot, rank) => {
+        const v = state.votes[spot.id] || 0;
+        const pct = total > 0 ? Math.round((v / total) * 100) : 0;
+        const isCurrent = CAMPUS_SPOTS[state.currentIndex] && CAMPUS_SPOTS[state.currentIndex].id === spot.id;
+        const voted = !!state.votedIds[spot.id];
+        const rankNum = rank + 1 < 10 ? `0${rank + 1}` : `${rank + 1}`;
+
+        return `
+          <div class="p-2.5 rounded-xl border transition cursor-pointer ${isCurrent ? "border-[#2C3E35]/40 bg-white/75" : "border-[#2C3E35]/10 bg-white/40 hover:bg-white/60"}"
+            data-action="jump-from-rank" data-id="${spot.id}">
+            <div class="flex items-center justify-between text-xs mb-1.5">
+              <div class="flex items-center gap-2 text-[#2C3E35]">
+                <span class="w-4 text-[11px] text-[#5E6E66] tabular-nums">${rankNum}</span>
+                <span class="font-medium">${spot.name}</span>
+                ${voted ? '<span class="text-[10px] text-[#5E6E66]">· 已投</span>' : ""}
+              </div>
+              <span class="text-[11px] font-medium text-[#2C3E35] tabular-nums">${v} 票 (${pct}%)</span>
+            </div>
+            <div class="w-full h-1.5 rounded-full bg-[#2C3E35]/10 overflow-hidden">
+              <div class="h-full rounded-full bg-[#2C3E35] transition-all duration-500" style="width: ${pct}%"></div>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    /* =========================================================================
+       初始化
+       ========================================================================= */
+    function initApp() {
+      loadSavedState();
+      renderStaticTexts();
+
+      if (SCHOOL_CONFIG.themeBgUrl) {
+        document.getElementById("h5Shell").style.backgroundImage =
+          `linear-gradient(rgba(242,243,238,0.82), rgba(231,234,227,0.88)), url('${SCHOOL_CONFIG.themeBgUrl}')`;
+      }
+
+      renderSlides();
+      initHorizontalSwipe();
+      initPullRightDrawer();
+      bindEditableHandlers();
+      updateSfxUI();
+      updateMusicUI();
+
+      document.getElementById("editModeBtn").addEventListener("click", toggleEditMode);
+      document.getElementById("addCardBtn").addEventListener("click", addNewCard);
+      document.getElementById("moveLeftBtn").addEventListener("click", () => moveCurrentCard(-1));
+      document.getElementById("moveRightBtn").addEventListener("click", () => moveCurrentCard(1));
+      document.getElementById("deleteCardBtn").addEventListener("click", deleteCurrentCard);
+      document.getElementById("exportHtmlBtn").addEventListener("click", exportStandaloneHtml);
+
+      document.getElementById("sfxToggleBtn").addEventListener("click", () => {
+        state.sfxEnabled = !state.sfxEnabled;
+        updateSfxUI();
+        if (state.sfxEnabled) playSfx("tap");
+        showToast(state.sfxEnabled ? "音效已开启" : "音效已静音");
+      });
+
+      document.getElementById("bgmToggleBtn").addEventListener("click", toggleBgm);
+      document.getElementById("prevSlideBtn").addEventListener("click", () => goToSlide(state.currentIndex - 1));
+      document.getElementById("nextSlideBtn").addEventListener("click", () => goToSlide(state.currentIndex + 1));
+
+      window.addEventListener("keydown", e => {
+        if (state.editMode && e.target.closest("[data-editable]")) return;
+        if (e.key === "ArrowLeft") goToSlide(state.currentIndex - 1);
+        if (e.key === "ArrowRight") goToSlide(state.currentIndex + 1);
+        if (e.key === "Escape") closeDrawer(false);
+      });
+
+      document.getElementById("voteBtn").addEventListener("click", () => {
+        toggleVoteForSpot(CAMPUS_SPOTS[state.currentIndex].id);
+      });
+
+      document.getElementById("resetVotesBtn").addEventListener("click", () => {
+        CAMPUS_SPOTS.forEach(s => {
+          state.votes[s.id] = s.initialVotes || 0;
+          state.votedIds[s.id] = false;
+        });
+        saveVotesState();
+        updateVoteUI();
+        renderRankingList();
+        playSfx("tap");
+        showToast("已重置本地投票数据");
+      });
+
+      document.getElementById("resetEditsBtn").addEventListener("click", () => {
+        try { localStorage.removeItem(CONTENT_KEY); } catch (e) {}
+        SCHOOL_CONFIG = JSON.parse(JSON.stringify(DEFAULT_SCHOOL_CONFIG));
+        CAMPUS_SPOTS = JSON.parse(JSON.stringify(DEFAULT_CAMPUS_SPOTS));
+        state.currentIndex = 0;
+        loadSavedState();
+        renderStaticTexts();
+        renderSlides();
+        playSfx("tap");
+        showToast("已恢复默认文字与卡片");
+      });
+
+      document.getElementById("rankingList").addEventListener("click", e => {
+        const card = e.target.closest("[data-action='jump-from-rank']");
+        if (!card) return;
+        const idx = CAMPUS_SPOTS.findIndex(s => s.id === card.dataset.id);
+        if (idx >= 0) goToSlide(idx);
+      });
+
+      document.getElementById("paginationDots").addEventListener("click", e => {
+        const dot = e.target.closest("[data-action='goto-slide']");
+        if (!dot) return;
+        goToSlide(Number(dot.dataset.index));
+      });
+
+      document.getElementById("slidesTrack").addEventListener("click", e => {
+        const target = e.target.closest("[data-action]");
+        if (!target) return;
+        const action = target.dataset.action;
+
+        if (action === "switch-media") {
+          playSfx("tap");
+          state.activeMediaTab[target.dataset.spot] = target.dataset.mode;
+          renderSlides();
+        } else if (action === "upload-image") {
+          playSfx("tap");
+          state.pendingUploadIndex = Number(target.dataset.index);
+          document.getElementById("hiddenImagePicker").click();
+        } else if (action === "upload-video") {
+          playSfx("tap");
+          state.pendingUploadIndex = Number(target.dataset.index);
+          document.getElementById("hiddenVideoPicker").click();
+        }
+      });
+
+      document.getElementById("hiddenImagePicker").addEventListener("change", e => {
+        const file = e.target.files && e.target.files[0];
+        if (!file || state.pendingUploadIndex === null) return;
+        const spot = CAMPUS_SPOTS[state.pendingUploadIndex];
+        state.uploadedImages[spot.id] = URL.createObjectURL(file);
+        state.activeMediaTab[spot.id] = "image";
+        renderSlides();
+        showToast(`已载入「${spot.name}」图片`);
+        e.target.value = "";
+      });
+
+      document.getElementById("hiddenVideoPicker").addEventListener("change", e => {
+        const file = e.target.files && e.target.files[0];
+        if (!file || state.pendingUploadIndex === null) return;
+        const spot = CAMPUS_SPOTS[state.pendingUploadIndex];
+        state.uploadedVideos[spot.id] = URL.createObjectURL(file);
+        state.activeMediaTab[spot.id] = "video";
+        renderSlides();
+        showToast(`已载入「${spot.name}」视频`);
+        e.target.value = "";
+      });
+
+      const revealEls = document.querySelectorAll(".scroll-reveal");
+      if ("IntersectionObserver" in window) {
+        const io = new IntersectionObserver((entries) => {
+          entries.forEach(entry => {
+            if (entry.isIntersecting) {
+              entry.target.classList.add("is-visible");
+              io.unobserve(entry.target);
+            }
+          });
+        }, { threshold: 0.12 });
+        revealEls.forEach(el => io.observe(el));
+      } else {
+        revealEls.forEach(el => el.classList.add("is-visible"));
+      }
+
+      document.getElementById("customBgInput").addEventListener("change", e => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const url = URL.createObjectURL(file);
+        document.getElementById("h5Shell").style.backgroundImage =
+          `linear-gradient(rgba(242,243,238,0.82), rgba(231,234,227,0.88)), url('${url}')`;
+        showToast("已更新主题背景图");
+      });
+
+      document.getElementById("customBgmInput").addEventListener("change", e => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const url = URL.createObjectURL(file);
+        const player = document.getElementById("customBgmPlayer");
+        player.setAttribute("data-custom-src", url);
+        player.src = url;
+        stopBgm();
+        startBgm();
+        showToast(`已切换音乐：${file.name}`);
+      });
+    }
+
+    window.addEventListener("DOMContentLoaded", initApp);
+  </script>
+
+</body></html>
